@@ -360,13 +360,7 @@ html { scroll-behavior: smooth; }
 .theme-toggle img[src$="moon.png"] { width: 25px; height: 25px; }
 .language-toggle { font-family: inherit; cursor: pointer; padding: 10px 12px; }
 .hamster-story { margin-top: 28px; }
-.hamster-info { display: flex; align-items: center; gap: 24px; margin: 24px 0; padding: 20px; border-radius: 12px; background: var(--tab-color, #676379); }
-.hamster-info > p, .hamster-info > div, .hamster-info > figure { flex: 1; min-width: 0; }
-.hamster-info p { line-height: 1.9; }
-.hamster-info figure, .hamster-last-shot { margin: 0; text-align: center; }
-.hamster-info img, .hamster-last-shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border: 0; border-radius: 0; }
-.hamster-info figcaption, .hamster-last-shot figcaption { margin-top: 10px; font-size: 10px; line-height: 1.7; }
-.hamster-last-shot { max-width: 720px; margin: 30px auto; }
+.hamster-story > p { margin-bottom: 16px; }
+.hamster-story > .story-quote { margin-left: 12px; color: var(--heading); }
 .music-screenshot { cursor: pointer; }
 .music-screenshot:focus-visible { outline: 3px solid #ff6363; outline-offset: 4px; }
-@media (max-width: 700px) { .hamster-info, .hamster-info.reverse { flex-direction: column; } .hamster-info > p, .hamster-info > div, .hamster-info > figure { width: 100%; } }
