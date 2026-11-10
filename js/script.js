@@ -1,20 +1,33 @@
 const themeButton = document.querySelector(".theme-toggle");
+const themeIcon = themeButton.querySelector("img");
+
+function updateThemeButton() {
+  const isLightTheme = document.body.classList.contains("light-theme");
+  const language = document.documentElement.lang;
+  const label = language === "en"
+    ? (isLightTheme ? "Switch to dark theme" : "Switch to light theme")
+    : (isLightTheme ? "Увімкнути темну тему" : "Увімкнути світлу тему");
+
+  themeIcon.src = isLightTheme ? "icons/moon.png" : "icons/sun.png";
+  themeButton.setAttribute("aria-label", label);
+  themeButton.title = label;
+}
 
 if (localStorage.getItem("mirage-theme") === "light") {
   document.body.classList.add("light-theme");
-  themeButton.textContent = "☾";
 }
+updateThemeButton();
 
 themeButton.addEventListener("click", function () {
   document.body.classList.toggle("light-theme");
 
   if (document.body.classList.contains("light-theme")) {
-    themeButton.textContent = "☾";
     localStorage.setItem("mirage-theme", "light");
   } else {
-    themeButton.textContent = "☼";
     localStorage.setItem("mirage-theme", "dark");
   }
+
+  updateThemeButton();
 });
 
 const itemsToReveal = document.querySelectorAll(".reveal");
@@ -40,11 +53,11 @@ if (spoilerWarning) {
 
   overlay.innerHTML = `
     <div class="spoiler-dialog">
-      <h2>Увага!!!</h2>
-      <p>Сторінка містить спойлери до гри. Продовжити читання?</p>
+      <h2 data-uk="Увага!!!" data-en="Warning!!!">Увага!!!</h2>
+      <p data-uk="Сторінка містить спойлери до гри. Продовжити читання?" data-en="This page contains spoilers. Continue reading?">Сторінка містить спойлери до гри. Продовжити читання?</p>
       <div class="spoiler-actions">
-        <button class="continue-reading" type="button">Продовжити</button>
-        <button class="return-home" type="button">Повернутися</button>
+        <button class="continue-reading" type="button" data-uk="Продовжити" data-en="Continue">Продовжити</button>
+        <button class="return-home" type="button" data-uk="Повернутися" data-en="Go back">Повернутися</button>
       </div>
     </div>
   `;
@@ -63,6 +76,51 @@ if (spoilerWarning) {
 
   returnButton.addEventListener("click", function () {
     window.location.href = "index.html";
+  });
+}
+
+const languageButton = document.querySelector(".language-toggle");
+const translatableElements = document.querySelectorAll("[data-uk][data-en]");
+
+function applyLanguage(language) {
+  document.documentElement.lang = language;
+  updateThemeButton();
+
+  translatableElements.forEach(function (element) {
+    element.textContent = element.dataset[language];
+  });
+
+  document.querySelectorAll("[data-uk-alt][data-en-alt]").forEach(function (element) {
+    element.alt = element.dataset[language + "Alt"];
+  });
+
+  document.querySelectorAll("[data-uk-aria-label][data-en-aria-label]").forEach(function (element) {
+    element.setAttribute("aria-label", element.dataset[language + "AriaLabel"]);
+  });
+
+  document.querySelectorAll("[data-uk-title][data-en-title]").forEach(function (element) {
+    element.title = element.dataset[language + "Title"];
+  });
+
+  const pageTitle = document.body.dataset["title" + language.charAt(0).toUpperCase() + language.slice(1)];
+  if (pageTitle) {
+    document.title = pageTitle;
+  }
+
+  if (languageButton) {
+    languageButton.textContent = language === "uk" ? "English" : "Українська";
+    languageButton.setAttribute("aria-label", language === "uk" ? "Switch language to English" : "Перемкнути мову на українську");
+  }
+}
+
+const savedLanguage = localStorage.getItem("mirage-language") || "uk";
+applyLanguage(savedLanguage);
+
+if (languageButton) {
+  languageButton.addEventListener("click", function () {
+    const nextLanguage = document.documentElement.lang === "uk" ? "en" : "uk";
+    localStorage.setItem("mirage-language", nextLanguage);
+    applyLanguage(nextLanguage);
   });
 }
 
@@ -133,4 +191,41 @@ if (cat) {
       cat.classList.remove("is-meowing");
     });
   }
+}
+
+const catMusic = document.querySelector("#cat-music");
+const musicScreenshots = document.querySelectorAll(".music-screenshot");
+
+if (catMusic) {
+  let activeTrack = null;
+
+  function playScreenshotMusic(screenshot) {
+    const track = screenshot.dataset.track;
+
+    if (track === activeTrack) {
+      if (catMusic.paused) {
+        catMusic.play().catch(function () {});
+      } else {
+        catMusic.pause();
+      }
+      return;
+    }
+
+    activeTrack = track;
+    catMusic.src = "music/music" + track + ".mp3";
+    catMusic.play().catch(function () {});
+  }
+
+  musicScreenshots.forEach(function (screenshot) {
+    screenshot.addEventListener("click", function () {
+      playScreenshotMusic(screenshot);
+    });
+
+    screenshot.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        playScreenshotMusic(screenshot);
+      }
+    });
+  });
 }

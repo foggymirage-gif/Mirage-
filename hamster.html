@@ -10,49 +10,61 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/script.js" defer></script>
 </head>
-<body class="game-page hamster-page" data-page="hamster">
+<body class="game-page hamster-page" data-page="hamster" data-title-uk="Go! Go! Hamster Chief! — Mirage" data-title-en="Go! Go! Hamster Chief! — Mirage">
   <header class="site-header reveal">
     <a class="brand" href="index.html"><img src="images/miragelogo.png" alt=""><span>Mirage</span></a>
     <div class="header-actions">
-      <button class="theme-toggle" type="button" aria-label="Перемкнути тему" title="Перемкнути тему">☼</button>
+      <button class="language-toggle" id="language-button" type="button" aria-label="Switch language to English">English</button>
+      <button class="theme-toggle" type="button" aria-label="Увімкнути світлу тему" title="Увімкнути світлу тему"><img class="theme-icon" src="icons/sun.png" alt=""></button>
     </div>
   </header>
 
   <main class="game-layout">
-    <a class="back-link reveal" href="index.html">← На головну</a>
+    <a class="back-link reveal" href="index.html" data-uk="← На головну" data-en="← Home">← На головну</a>
     <section class="game-intro reveal">
       <div class="game-title-block">
         <h1>Go! Go! Hamster<br>Chief</h1>
-        <p class="genre">Жанр: Жахи</p>
+        <p class="genre" data-uk="Жанр: Жахи" data-en="Genre: Horror">Жанр: Жахи</p>
       </div>
-      <img class="game-cover" src="images/gghc.png" alt="Скріншот Go! Go! Hamster Chief!">
+      <img class="game-cover" src="images/gghc.png" alt="Скріншот Go! Go! Hamster Chief!" data-uk-alt="Скріншот Go! Go! Hamster Chief!" data-en-alt="Go! Go! Hamster Chief! screenshot">
     </section>
 
     <article class="game-article reveal">
       <div class="spoiler-warning">
         <div class="warning-copy">
-          <h2 class="warning-title">Увага!!!</h2>
-          <p>У цій статті є спойлери до гри. Рекомендуємо спочатку ознайомитися з нею самостійно. Гра безкоштовна і її можна завантажити через Steam!</p>
+          <h2 class="warning-title" data-uk="Увага!!!" data-en="Warning!!!">Увага!!!</h2>
+          <p data-uk="У цій статті є спойлери до гри. Рекомендуємо спочатку ознайомитися з нею самостійно. Гра безкоштовна і її можна завантажити через Steam!" data-en="This article contains spoilers. We recommend playing the game first. It is free to download on Steam!">У цій статті є спойлери до гри. Рекомендуємо спочатку ознайомитися з нею самостійно. Гра безкоштовна і її можна завантажити через Steam!</p>
         </div>
-        <img class="mascot hamster-mascot" src="images/hamster.png" alt="Хом'як-кухар">
+        <img class="mascot hamster-mascot" src="images/hamster.png" alt="Хом'як-кухар" data-uk-alt="Хом'як-кухар" data-en-alt="Hamster chef">
       </div>
 
-      <h2>Сюжет</h2>
-      <p>Ми граємо за хом'яка-кухаря, який готує та доставляє смачні страви своїм лісовим друзям. Спочатку все виглядає надзвичайно затишно та мило: ми виконуємо прості замовлення, збираємо інгредієнти та поринаємо в атмосферу невеликого лісового містечка. Та згодом починають відбуватися дивні речі.</p>
-      <p>«Твої страви надто банальні! Кого взагалі можна вразити нарізаною морквою в капусті? Що ти хочеш приготувати наступним?» — слова, сказані на початку гри, поступово набувають зовсім іншого значення.</p>
-      <p>Проте незабаром з'ясовується жахлива правда: деякі мешканці мають власні таємниці, а його будинок приховує більше, ніж здається на перший погляд. Мила затишна пригода перетворюється на психологічне оповідання, повне тривоги та несподіваних поворотів.</p>
-      <p>«Доброю ранку! Знаєш, твої страви — це щось неймовірне. Але тепер я хочу інше…» — фрази, що спочатку звучали невинно, згодом набувають моторошного сенсу.</p>
-      <p>Наближаючись до його будинку, хом'ячок відчуває дедалі виразніші передчуття біди. І що далі відкривається, то підозрілішим стає лісовий світ, у якому звичні кольори приховують темні секрети.</p>
+      <section class="hamster-story">
+        <h2 data-uk="Сюжет" data-en="Story">Сюжет</h2>
+        <div class="hamster-info">
+          <p data-uk="Ми граємо за хом'яка, який мріє стати кухарем і готує страви для мешканців села. Він збирає інгредієнти, виконує замовлення та доставляє їжу своїм друзям. Спочатку його будні здаються милими й безтурботними." data-en="You play as a hamster who dreams of becoming a chef. He collects ingredients, prepares meals, completes orders, and delivers food to the villagers. At first, his everyday life seems cute and peaceful.">Ми граємо за хом'яка, який мріє стати кухарем і готує страви для мешканців села. Він збирає інгредієнти, виконує замовлення та доставляє їжу своїм друзям. Спочатку його будні здаються милими й безтурботними.</p>
+          <figure><img src="images/gghc1.png" alt="Хом'як і його затишний світ" data-uk-alt="Хом'як і його затишний світ" data-en-alt="The hamster and his cozy world"><figcaption data-uk="Звичайний день хом'яка" data-en="An ordinary day for the hamster">Звичайний день хом'яка</figcaption></figure>
+        </div>
+        <p data-uk="Та поступово в селі відбуваються дивні події. За милою атмосферою ховаються таємниці, а знайомі місця стають дедалі тривожнішими. Хом'яку доведеться з'ясувати, що сталося." data-en="But strange events gradually begin to unfold in the village. Behind its cute atmosphere lie secrets, and familiar places become increasingly unsettling. The hamster must find out what happened.">Та поступово в селі відбуваються дивні події. За милою атмосферою ховаються таємниці, а знайомі місця стають дедалі тривожнішими. Хом'яку доведеться з'ясувати, що сталося.</p>
+        <div class="hamster-info reverse">
+          <figure><img src="images/gghc2.png" alt="Локація з гри" data-uk-alt="Локація з гри" data-en-alt="A game location"><figcaption data-uk="Дослідження ігрового світу" data-en="Exploring the game world">Дослідження ігрового світу</figcaption></figure>
+          <div><h2 data-uk="Геймплей" data-en="Gameplay">Геймплей</h2><p data-uk="Гравець досліджує локації, збирає продукти, готує страви за рецептами та доставляє замовлення. У міру проходження з'являються нові ситуації, у яких потрібно бути уважним і шукати спосіб просунутися далі." data-en="The player explores locations, collects food, cooks recipes, and delivers orders. As the game progresses, new situations require attention and finding a way forward.">Гравець досліджує локації, збирає продукти, готує страви за рецептами та доставляє замовлення. У міру проходження з'являються нові ситуації, у яких потрібно бути уважним і шукати спосіб просунутися далі.</p></div>
+        </div>
+        <div class="hamster-info">
+          <div><h2 data-uk="Небезпека" data-en="Danger">Небезпека</h2><p data-uk="За межами затишного села ховається загроза: загадкова істота та небезпечні мешканці можуть переслідувати героя. Тому важливо стежити за тим, що відбувається навколо, вчасно ховатися й уникати небезпеки." data-en="A threat lurks beyond the cozy village: a mysterious creature and dangerous villagers may chase the hero. The player must watch their surroundings, hide in time, and avoid danger.">За межами затишного села ховається загроза: загадкова істота та небезпечні мешканці можуть переслідувати героя. Тому важливо стежити за тим, що відбувається навколо, вчасно ховатися й уникати небезпеки.</p></div>
+          <figure><img src="images/gghc3.png" alt="Небезпечний момент гри" data-uk-alt="Небезпечний момент гри" data-en-alt="A dangerous moment in the game"><figcaption data-uk="Небезпечний момент" data-en="A dangerous moment">Небезпечний момент</figcaption></figure>
+        </div>
+        <figure class="hamster-last-shot"><img src="images/gghc4.png" alt="Ще один момент гри" data-uk-alt="Ще один момент гри" data-en-alt="Another moment in the game"><figcaption data-uk="Ще один момент пригоди" data-en="Another moment from the adventure">Ще один момент пригоди</figcaption></figure>
+      </section>
 
-      <h2 class="characters-title">Персонажі</h2>
+      <h2 class="characters-title" data-uk="Персонажі" data-en="Characters">Персонажі</h2>
       <div class="friends-poster">
-        <img src="images/friends.avif" alt="Хом'як-кухар та його друзі">
+        <img src="images/friends.avif" alt="Хом'як-кухар та його друзі" data-uk-alt="Хом'як-кухар та його друзі" data-en-alt="The hamster chef and his friends">
       </div>
     </article>
   </main>
   <footer class="site-footer reveal">
     <a class="footer-brand" href="index.html">Mirage</a>
-    <div class="support"><span>Підтримка</span><a href="mailto:foggymirage@gmail.com">foggymirage@gmail.com</a></div>
+    <div class="support"><span data-uk="Підтримка" data-en="Support">Підтримка</span><a href="mailto:foggymirage@gmail.com">foggymirage@gmail.com</a></div>
   </footer>
 </body>
 </html>

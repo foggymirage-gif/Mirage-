@@ -11,7 +11,19 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--red) transparent;
+}
+html::-webkit-scrollbar { width: 12px; height: 12px; }
+html::-webkit-scrollbar-track { background: transparent; }
+html::-webkit-scrollbar-thumb {
+  background-color: var(--red);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+html::-webkit-scrollbar-thumb:hover { background-color: var(--heading); }
 body {
   margin: 0;
   min-height: 100vh;
@@ -57,11 +69,11 @@ button { font: inherit; }
 .header-actions { display: flex; align-items: center; gap: 22px; }
 .theme-toggle {
   display: grid; place-items: center; width: 35px; height: 35px;
-  border: 1px solid var(--secondary); border-radius: 50%;
+  border: 0; border-radius: 50%;
   background: transparent; color: var(--secondary); cursor: pointer;
-  font-size: 17px; transition: transform .2s, background .2s;
+  font-size: 17px;
 }
-.theme-toggle:hover { transform: rotate(25deg) scale(1.08); background: var(--panel); }
+.theme-toggle:hover { background: var(--panel); }
 
 .hero-banner {
   min-height: 260px; display: grid; place-items: center; text-align: center;
@@ -92,7 +104,7 @@ p:last-child { margin-bottom: 0; }
 .game-intro { text-align: center; padding: 0 0 28px; }
 .game-intro h1 { margin: 0 auto 12px; font-size: clamp(17px, 2.7vw, 25px); line-height: 1.5; }
 .genre { margin-bottom: 20px; color: var(--secondary); }
-.game-cover { display: block; width: min(100%, 560px); max-height: 350px; object-fit: contain; margin: 0 auto; border: 3px solid #080808; border-radius: 7px; box-shadow: 0 7px 0 var(--shadow); }
+.game-cover { display: block; width: min(100%, 560px); aspect-ratio: 16 / 9; max-height: 350px; object-fit: contain; margin: 0 auto; border: 3px solid #080808; border-radius: 7px; box-shadow: 0 7px 0 var(--shadow); }
 .game-article { padding: clamp(18px, 4vw, 32px); background: var(--panel); box-shadow: 0 10px 0 var(--shadow); }
 .game-article h2 { margin-top: 25px; }
 .game-article p { font-size: 9px; line-height: 1.85; }
@@ -112,7 +124,7 @@ body.light-theme .warning-title { color: #fff; }
 .friends-poster { text-align: center; }
 .friends-poster img { width: min(100%, 490px); height: auto; object-fit: contain; }
 .gameplay-row { display: grid; grid-template-columns: 1fr minmax(180px, 42%); align-items: center; gap: 22px; margin: 18px 0 28px; }
-.gameplay-row img { width: 100%; border: 2px solid #080808; border-radius: 3px; }
+.gameplay-row > img:not(.drop-mascot) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 0; border-radius: 0; }
 .gameplay-row p { margin: 0; }
 .gameplay-row.reverse { grid-template-columns: minmax(180px, 42%) 1fr 46px; }
 .ectoplasm-copy h3 { font-size: 12px; margin: 0 0 10px; }
@@ -223,10 +235,12 @@ body.namelesscat-page {
 .cat-content-row img {
   display: block;
   width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
   max-height: 320px;
-  object-fit: contain;
-  border: 2px solid #080808;
-  border-radius: 3px;
+  object-fit: cover;
+  border: 0;
+  border-radius: 0;
 }
 
 .cat-character {
@@ -272,13 +286,13 @@ body.namelesscat-page {
 .cat-light-two { z-index: 8; transform-origin: 61% 29%; animation: cat-light-two-float 5.5s ease-in-out infinite; }
 
 .cat-character.is-moving .cat-tail {
-  animation: cat-tail-wiggle .9s cubic-bezier(.22, 1.4, .45, 1) both;
+  animation: cat-tail-wiggle 1.15s ease-in-out both;
 }
 .cat-character.is-moving .cat-ear-one {
-  animation: cat-ear-one-wiggle .85s cubic-bezier(.22, 1.4, .45, 1) both;
+  animation: cat-ear-one-wiggle 1.05s ease-in-out both;
 }
 .cat-character.is-moving .cat-ear-two {
-  animation: cat-ear-two-wiggle .85s cubic-bezier(.22, 1.4, .45, 1) both;
+  animation: cat-ear-two-wiggle 1.05s ease-in-out both;
 }
 .cat-character.is-blinking .cat-eyes {
   animation: cat-blink .32s ease-in-out both;
@@ -291,24 +305,24 @@ body.namelesscat-page {
 
 @keyframes cat-tail-wiggle {
   0% { transform: rotate(0); }
-  28% { transform: rotate(17deg); }
-  52% { transform: rotate(-12deg); }
-  72% { transform: rotate(8deg); }
-  88% { transform: rotate(-4deg); }
+  28% { transform: rotate(8deg); }
+  52% { transform: rotate(-6deg); }
+  72% { transform: rotate(3deg); }
+  88% { transform: rotate(-1deg); }
   100% { transform: rotate(0); }
 }
 @keyframes cat-ear-one-wiggle {
   0% { transform: rotate(0); }
-  30% { transform: rotate(-13deg); }
-  55% { transform: rotate(9deg); }
-  78% { transform: rotate(-5deg); }
+  30% { transform: rotate(-6deg); }
+  55% { transform: rotate(4deg); }
+  78% { transform: rotate(-2deg); }
   100% { transform: rotate(0); }
 }
 @keyframes cat-ear-two-wiggle {
   0% { transform: rotate(0); }
-  30% { transform: rotate(12deg); }
-  55% { transform: rotate(-9deg); }
-  78% { transform: rotate(4deg); }
+  30% { transform: rotate(6deg); }
+  55% { transform: rotate(-4deg); }
+  78% { transform: rotate(2deg); }
   100% { transform: rotate(0); }
 }
 @keyframes cat-blink {
@@ -339,3 +353,20 @@ body.namelesscat-page {
   .cat-content-row img { max-height: 260px; }
   .cat-character { width: min(100%, 130px); }
 }
+
+
+html { scroll-behavior: smooth; }
+.theme-toggle img, #theme-icon { width: 30px; height: 30px; object-fit: contain; vertical-align: middle; }
+.theme-toggle img[src$="moon.png"] { width: 25px; height: 25px; }
+.language-toggle { font-family: inherit; cursor: pointer; padding: 10px 12px; }
+.hamster-story { margin-top: 28px; }
+.hamster-info { display: flex; align-items: center; gap: 24px; margin: 24px 0; padding: 20px; border-radius: 12px; background: var(--tab-color, #676379); }
+.hamster-info > p, .hamster-info > div, .hamster-info > figure { flex: 1; min-width: 0; }
+.hamster-info p { line-height: 1.9; }
+.hamster-info figure, .hamster-last-shot { margin: 0; text-align: center; }
+.hamster-info img, .hamster-last-shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border: 0; border-radius: 0; }
+.hamster-info figcaption, .hamster-last-shot figcaption { margin-top: 10px; font-size: 10px; line-height: 1.7; }
+.hamster-last-shot { max-width: 720px; margin: 30px auto; }
+.music-screenshot { cursor: pointer; }
+.music-screenshot:focus-visible { outline: 3px solid #ff6363; outline-offset: 4px; }
+@media (max-width: 700px) { .hamster-info, .hamster-info.reverse { flex-direction: column; } .hamster-info > p, .hamster-info > div, .hamster-info > figure { width: 100%; } }

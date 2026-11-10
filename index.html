@@ -10,38 +10,39 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/script.js" defer></script>
 </head>
-<body class="home-page" data-page="home">
+<body class="home-page" data-page="home" data-title-uk="Mirage — приховані перлини ігрового світу" data-title-en="Mirage — hidden gems of the gaming world">
   <header class="site-header reveal">
     <a class="brand" href="index.html"><img src="images/miragelogo.png" alt=""><span>Mirage</span></a>
     <div class="header-actions">
-      <button class="theme-toggle" type="button" aria-label="Перемкнути тему" title="Перемкнути тему">☼</button>
+      <button class="language-toggle" type="button" aria-label="Switch language to English">English</button>
+      <button class="theme-toggle" type="button" aria-label="Увімкнути світлу тему" title="Увімкнути світлу тему"><img class="theme-icon" src="icons/sun.png" alt=""></button>
     </div>
   </header>
 
   <main>
-    <a class="hero-banner reveal" href="#games" aria-label="Перейти до списку ігор">
-      <h1>Ласкаво<br>просимо до<br>сайту Mirage!</h1>
+    <a class="hero-banner reveal" href="#games" aria-label="Перейти до списку ігор" data-uk-aria-label="Перейти до списку ігор" data-en-aria-label="Go to the game list">
+      <h1><span data-uk="Ласкаво" data-en="Welcome">Ласкаво</span><br><span data-uk="просимо до" data-en="to the">просимо до</span><br><span data-uk="сайту Mirage!" data-en="Mirage!">сайту Mirage!</span></h1>
     </a>
 
     <section class="about-panel reveal" id="about">
-      <h2>Про нас</h2>
-      <p>Наш проєкт створено для того, щоб відкрити світу приховані перлини ігрової індустрії. Поки популярні тайтли шукають увагу мільйонів, сотні неймовірних ігор із глибоким сюжетом, оригінальним геймплеєм та особливою атмосферою залишаються в тіні. Ми прагнемо це виправити!</p>
-      <p>Хочете поділитися власною знахідкою? Ми завжди відкриті до співпраці! Якщо ви любите писати про ігри або маєте на прикметі проєкт, про який повинен дізнатися кожен, долучайтеся до нашої команди. Надсилайте свої ідеї й готові статті на пошту: foggymirage@gmail.com</p>
+      <h2 data-uk="Про нас" data-en="About us">Про нас</h2>
+      <p data-uk="Наш проєкт створено для того, щоб відкрити світу приховані перлини ігрової індустрії. Поки популярні тайтли шукають увагу мільйонів, сотні неймовірних ігор із глибоким сюжетом, оригінальним геймплеєм та особливою атмосферою залишаються в тіні. Ми прагнемо це виправити!" data-en="Our project aims to introduce the world to hidden gems in the games industry. While popular titles attract millions, hundreds of remarkable games with deep stories, original gameplay, and a distinct atmosphere remain in the shadows. We want to change that!">Наш проєкт створено для того, щоб відкрити світу приховані перлини ігрової індустрії. Поки популярні тайтли шукають увагу мільйонів, сотні неймовірних ігор із глибоким сюжетом, оригінальним геймплеєм та особливою атмосферою залишаються в тіні. Ми прагнемо це виправити!</p>
+      <p data-uk="Хочете поділитися власною знахідкою? Ми завжди відкриті до співпраці! Якщо ви любите писати про ігри або маєте на прикметі проєкт, про який повинен дізнатися кожен, долучайтеся до нашої команди. Надсилайте свої ідеї й готові статті на пошту: foggymirage@gmail.com" data-en="Found a game worth sharing? We are always open to collaboration! If you enjoy writing about games or know a project more people should discover, join our team. Send your ideas and finished articles to foggymirage@gmail.com">Хочете поділитися власною знахідкою? Ми завжди відкриті до співпраці! Якщо ви любите писати про ігри або маєте на прикметі проєкт, про який повинен дізнатися кожен, долучайтеся до нашої команди. Надсилайте свої ідеї й готові статті на пошту: foggymirage@gmail.com</p>
     </section>
 
     <section class="games-section reveal" id="games">
-      <h2 class="section-title">Список ігор</h2>
+      <h2 class="section-title" data-uk="Список ігор" data-en="Games">Список ігор</h2>
       <div class="game-grid">
         <a class="game-card" href="hamster.html">
-          <img src="images/gghc.png" alt="Хом'як і жабка з Go! Go! Hamster Chief!">
+          <img src="images/gghc.png" alt="Хом'як і жабка з Go! Go! Hamster Chief!" data-uk-alt="Хом'як і жабка з Go! Go! Hamster Chief!" data-en-alt="Hamster and frog from Go! Go! Hamster Chief!">
           <span>Go! Go! Hamster Chief!</span>
         </a>
         <a class="game-card" href="polterguy.html">
-          <img src="images/polterguy.png" alt="Обкладинка Haunting Starring Polterguy">
+          <img src="images/polterguy.png" alt="Обкладинка Haunting Starring Polterguy" data-uk-alt="Обкладинка Haunting Starring Polterguy" data-en-alt="Haunting Starring Polterguy cover">
           <span>Haunting Starring Polterguy</span>
         </a>
         <a class="game-card" href="namelesscat.html">
-          <img src="images/cat.jpg" alt="Обкладинка Nameless Cat">
+          <img src="images/cat.jpg" alt="Обкладинка Nameless Cat" data-uk-alt="Обкладинка Nameless Cat" data-en-alt="Nameless Cat cover">
           <span>Nameless Cat</span>
         </a>
       </div>
@@ -51,7 +52,7 @@
   <footer class="site-footer reveal">
     <a class="footer-brand" href="index.html">Mirage</a>
     <div class="support">
-      <span>Підтримка</span>
+      <span data-uk="Підтримка" data-en="Support">Підтримка</span>
       <a href="mailto:foggymirage@gmail.com">foggymirage@gmail.com</a>
     </div>
   </footer>
