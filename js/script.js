@@ -198,13 +198,59 @@ const musicScreenshots = document.querySelectorAll(".music-screenshot");
 
 if (catMusic) {
   let activeTrack = null;
+  const musicLabels = {
+    uk: {
+      play: "Відтворити музику ",
+      pause: "Призупинити музику ",
+      restart: "Прослухати музику ще раз "
+    },
+    en: {
+      play: "Play music ",
+      pause: "Pause music ",
+      restart: "Replay music "
+    }
+  };
+
+  function updateMusicControls() {
+    musicScreenshots.forEach(function (screenshot) {
+      const player = screenshot.parentElement;
+      const control = player.querySelector(".music-control");
+      const track = screenshot.dataset.track;
+      const isActiveTrack = track === activeTrack;
+      const isPlaying = isActiveTrack && !catMusic.paused && !catMusic.ended;
+      const action = isPlaying ? "pause" : (isActiveTrack && catMusic.ended ? "restart" : "play");
+
+      player.classList.toggle("is-playing", isPlaying);
+      control.textContent = action === "pause" ? "Ⅱ" : (action === "restart" ? "↻" : "▶");
+      control.dataset.action = action;
+      control.setAttribute("aria-pressed", String(isPlaying));
+
+      ["uk", "en"].forEach(function (language) {
+        const label = musicLabels[language][action] + track;
+        control.setAttribute("data-" + language + "-aria-label", label);
+        screenshot.setAttribute("data-" + language + "-aria-label", label);
+      });
+
+      const label = musicLabels[document.documentElement.lang][action] + track;
+      control.setAttribute("aria-label", label);
+      control.title = label;
+      screenshot.setAttribute("aria-label", label);
+      screenshot.setAttribute("aria-pressed", String(isPlaying));
+    });
+  }
 
   function playScreenshotMusic(screenshot) {
     const track = screenshot.dataset.track;
 
     if (track === activeTrack) {
       if (catMusic.paused) {
-        catMusic.play().catch(function () {});
+        if (catMusic.ended) {
+          catMusic.currentTime = 0;
+        }
+        catMusic.play().catch(function (error) {
+          console.error("Unable to play screenshot music.", error);
+          updateMusicControls();
+        });
       } else {
         catMusic.pause();
       }
@@ -213,10 +259,39 @@ if (catMusic) {
 
     activeTrack = track;
     catMusic.src = "music/music" + track + ".mp3";
-    catMusic.play().catch(function () {});
+    updateMusicControls();
+    catMusic.play().catch(function (error) {
+      console.error("Unable to play screenshot music.", error);
+      updateMusicControls();
+    });
   }
 
   musicScreenshots.forEach(function (screenshot) {
+    const player = document.createElement("div");
+    player.className = "music-player";
+    screenshot.parentNode.insertBefore(player, screenshot);
+    player.appendChild(screenshot);
+
+    const waveform = document.createElement("div");
+    waveform.className = "music-wave";
+    waveform.setAttribute("aria-hidden", "true");
+    for (let index = 0; index < 18; index += 1) {
+      const bar = document.createElement("span");
+      bar.style.setProperty("--bar-height", (25 + ((index * 37) % 76)) + "%");
+      bar.style.setProperty("--bar-delay", (index * -0.07) + "s");
+      waveform.appendChild(bar);
+    }
+    player.appendChild(waveform);
+
+    const control = document.createElement("button");
+    control.className = "music-control";
+    control.type = "button";
+    control.addEventListener("click", function (event) {
+      event.stopPropagation();
+      playScreenshotMusic(screenshot);
+    });
+    player.appendChild(control);
+
     screenshot.addEventListener("click", function () {
       playScreenshotMusic(screenshot);
     });
@@ -228,4 +303,9 @@ if (catMusic) {
       }
     });
   });
+
+  ["play", "pause", "ended", "error"].forEach(function (eventName) {
+    catMusic.addEventListener(eventName, updateMusicControls);
+  });
+  updateMusicControls();
 }
