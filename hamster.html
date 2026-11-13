@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <script>if (localStorage.getItem("mirage-theme") === "light") document.documentElement.classList.add("light-theme");</script>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/script.js" defer></script>
 </head>
@@ -56,9 +57,31 @@
       </section>
 
       <h2 class="characters-title" data-uk="Персонажі" data-en="Characters">Персонажі</h2>
-      <div class="friends-poster">
-        <img src="images/friends.avif" alt="Хом'як-кухар та його друзі" data-uk-alt="Хом'як-кухар та його друзі" data-en-alt="The hamster chef and his friends">
+      <div class="characters-slider" role="region" aria-roledescription="carousel" aria-label="Слайдер персонажів" data-uk-aria-label="Слайдер персонажів" data-en-aria-label="Characters slider">
+        <button class="slider-btn slider-prev" type="button" aria-label="Попередній персонаж" data-uk-aria-label="Попередній персонаж" data-en-aria-label="Previous character">‹</button>
+        <div class="slider-viewport">
+          <div class="slider-track">
+            <div class="character-slide">
+              <img src="images/hamster/1.png" alt="Hamster Chef — I'm happy to cook for you!">
+            </div>
+            <div class="character-slide">
+              <img src="images/hamster/2.png" alt="Hopper — I can smell you from far away!">
+            </div>
+            <div class="character-slide">
+              <img src="images/hamster/3.png" alt="Bunjamin — Come to my house.">
+            </div>
+            <div class="character-slide">
+              <img src="images/hamster/4.png" alt="Ursula — You shouldn't be here.">
+            </div>
+            <div class="character-slide">
+              <img src="images/hamster/5.png" alt="Hop Pop — ...">
+            </div>
+          </div>
+        </div>
+        <button class="slider-btn slider-next" type="button" aria-label="Наступний персонаж" data-uk-aria-label="Наступний персонаж" data-en-aria-label="Next character">›</button>
       </div>
+      <div class="slider-dots" role="tablist" aria-label="Вибір персонажа" data-uk-aria-label="Вибір персонажа" data-en-aria-label="Select character"></div>
+      <p class="slider-counter" aria-live="polite">1 / 5</p>
     </article>
   </main>
   <footer class="site-footer reveal">

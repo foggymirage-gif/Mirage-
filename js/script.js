@@ -1,47 +1,104 @@
+const themeStorageKey = "mirage-theme";
+const themeRoot = document.documentElement;
 const themeButton = document.querySelector(".theme-toggle");
-const themeIcon = themeButton.querySelector("img");
+const themeIcon = themeButton ? themeButton.querySelector("img") : null;
+
+function setTheme(isLightTheme) {
+  themeRoot.classList.toggle("light-theme", isLightTheme);
+  document.body.classList.toggle("light-theme", isLightTheme);
+}
 
 function updateThemeButton() {
-  const isLightTheme = document.body.classList.contains("light-theme");
-  const language = document.documentElement.lang;
+  if (!themeButton || !themeIcon) {
+    return;
+  }
+
+  const isLightTheme = themeRoot.classList.contains("light-theme");
+  const language = themeRoot.lang;
   const label = language === "en"
     ? (isLightTheme ? "Switch to dark theme" : "Switch to light theme")
     : (isLightTheme ? "Увімкнути темну тему" : "Увімкнути світлу тему");
+  const nextIcon = isLightTheme ? "icons/moon.png" : "icons/sun.png";
 
-  themeIcon.src = isLightTheme ? "icons/moon.png" : "icons/sun.png";
+  if (themeIcon.getAttribute("src") !== nextIcon) {
+    themeIcon.setAttribute("src", nextIcon);
+  }
   themeButton.setAttribute("aria-label", label);
+  themeButton.setAttribute("aria-pressed", String(isLightTheme));
   themeButton.title = label;
 }
 
-if (localStorage.getItem("mirage-theme") === "light") {
-  document.body.classList.add("light-theme");
-}
-updateThemeButton();
+function preloadAlternateThemeAssets() {
+  const isLightTheme = themeRoot.classList.contains("light-theme");
+  const assets = [isLightTheme ? "icons/sun.png" : "icons/moon.png"];
+  const page = document.body.dataset.page;
 
-themeButton.addEventListener("click", function () {
-  document.body.classList.toggle("light-theme");
-
-  if (document.body.classList.contains("light-theme")) {
-    localStorage.setItem("mirage-theme", "light");
-  } else {
-    localStorage.setItem("mirage-theme", "dark");
+  if (page === "hamster") {
+    assets.push(isLightTheme ? "images/lowpolynight.jpg" : "images/lowpolyday.jpg");
+  } else if (page === "polterguy") {
+    assets.push(isLightTheme ? "images/pixelnight.jpg" : "images/pixelday.png");
   }
 
-  updateThemeButton();
+  assets.forEach(function (src) {
+    const img = new Image();
+    img.src = src;
+  });
+}
+
+setTheme(localStorage.getItem(themeStorageKey) === "light");
+updateThemeButton();
+preloadAlternateThemeAssets();
+
+if (themeButton) {
+  themeButton.addEventListener("click", function () {
+    const nextIsLight = !themeRoot.classList.contains("light-theme");
+    setTheme(nextIsLight);
+    localStorage.setItem(themeStorageKey, nextIsLight ? "light" : "dark");
+    updateThemeButton();
+  });
+}
+
+window.addEventListener("storage", function (event) {
+  if (event.key === themeStorageKey) {
+    setTheme(event.newValue === "light");
+    updateThemeButton();
+  }
 });
 
-const itemsToReveal = document.querySelectorAll(".reveal");
+const itemsToReveal = document.querySelectorAll(".reveal, [data-aos]");
+
+function showAnimatedElement(element) {
+  if (element.classList.contains("reveal")) {
+    element.classList.add("is-visible");
+  }
+  if (element.hasAttribute("data-aos")) {
+    element.classList.add("aos-animate");
+  }
+}
 
 const revealObserver = new IntersectionObserver(function (items) {
   items.forEach(function (item) {
     if (item.isIntersecting) {
-      item.target.classList.add("is-visible");
+      showAnimatedElement(item.target);
       revealObserver.unobserve(item.target);
     }
   });
+}, {
+  threshold: 0.12,
+  rootMargin: "0px 0px -40px 0px"
 });
 
 itemsToReveal.forEach(function (item) {
+  const delay = item.dataset.aosDelay;
+  if (delay) {
+    item.style.transitionDelay = delay + "ms";
+  }
+
+  if (item.getBoundingClientRect().bottom < 0) {
+    showAnimatedElement(item);
+    return;
+  }
+
   revealObserver.observe(item);
 });
 
@@ -198,18 +255,73 @@ const musicScreenshots = document.querySelectorAll(".music-screenshot");
 
 if (catMusic) {
   let activeTrack = null;
+  const volumeStorageKey = "mirage-music-volume";
+  const savedVolume = parseFloat(localStorage.getItem(volumeStorageKey));
+  let lastNonZeroVolume = (!Number.isNaN(savedVolume) && savedVolume > 0 && savedVolume <= 1) ? savedVolume : 1;
+  catMusic.volume = (!Number.isNaN(savedVolume) && savedVolume >= 0 && savedVolume <= 1) ? savedVolume : 1;
+  if (catMusic.volume === 0) {
+    catMusic.muted = true;
+  }
+
   const musicLabels = {
     uk: {
       play: "Відтворити музику ",
       pause: "Призупинити музику ",
-      restart: "Прослухати музику ще раз "
+      restart: "Прослухати музику ще раз ",
+      volume: "Гучність музики",
+      mute: "Вимкнути звук",
+      unmute: "Увімкнути звук"
     },
     en: {
       play: "Play music ",
       pause: "Pause music ",
-      restart: "Replay music "
+      restart: "Replay music ",
+      volume: "Music volume",
+      mute: "Mute music",
+      unmute: "Unmute music"
     }
   };
+
+  function getVolumeIcon(volume, isMuted) {
+    if (isMuted || volume === 0) {
+      return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
+    }
+    if (volume < 0.5) {
+      return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
+  }
+
+  function updateVolumeControls() {
+    const isMuted = catMusic.muted || catMusic.volume === 0;
+    const displayVolume = isMuted ? 0 : catMusic.volume;
+    const muteKey = isMuted ? "unmute" : "mute";
+    const currentLanguage = document.documentElement.lang === "en" ? "en" : "uk";
+
+    document.querySelectorAll(".music-volume").forEach(function (volumeBox) {
+      const muteButton = volumeBox.querySelector(".music-mute");
+      const slider = volumeBox.querySelector(".music-volume-slider");
+
+      slider.value = String(displayVolume);
+      slider.style.setProperty("--volume-percent", Math.round(displayVolume * 100) + "%");
+      muteButton.innerHTML = getVolumeIcon(catMusic.volume, isMuted);
+      muteButton.setAttribute("aria-pressed", String(isMuted));
+
+      ["uk", "en"].forEach(function (language) {
+        const muteLabel = musicLabels[language][muteKey];
+        muteButton.setAttribute("data-" + language + "-aria-label", muteLabel);
+        muteButton.setAttribute("data-" + language + "-title", muteLabel);
+        slider.setAttribute("data-" + language + "-aria-label", musicLabels[language].volume);
+        slider.setAttribute("data-" + language + "-title", musicLabels[language].volume);
+      });
+
+      const activeMuteLabel = musicLabels[currentLanguage][muteKey];
+      muteButton.setAttribute("aria-label", activeMuteLabel);
+      muteButton.title = activeMuteLabel;
+      slider.setAttribute("aria-label", musicLabels[currentLanguage].volume);
+      slider.title = musicLabels[currentLanguage].volume;
+    });
+  }
 
   function updateMusicControls() {
     musicScreenshots.forEach(function (screenshot) {
@@ -220,6 +332,7 @@ if (catMusic) {
       const isPlaying = isActiveTrack && !catMusic.paused && !catMusic.ended;
       const action = isPlaying ? "pause" : (isActiveTrack && catMusic.ended ? "restart" : "play");
 
+      player.classList.toggle("is-active", isActiveTrack);
       player.classList.toggle("is-playing", isPlaying);
       control.textContent = action === "pause" ? "Ⅱ" : (action === "restart" ? "↻" : "▶");
       control.dataset.action = action;
@@ -292,6 +405,52 @@ if (catMusic) {
     });
     player.appendChild(control);
 
+    const volumeBox = document.createElement("div");
+    volumeBox.className = "music-volume";
+    volumeBox.addEventListener("click", function (event) {
+      event.stopPropagation();
+    });
+
+    const muteButton = document.createElement("button");
+    muteButton.className = "music-mute";
+    muteButton.type = "button";
+    muteButton.addEventListener("click", function (event) {
+      event.stopPropagation();
+      if (catMusic.muted || catMusic.volume === 0) {
+        catMusic.muted = false;
+        catMusic.volume = lastNonZeroVolume > 0 ? lastNonZeroVolume : 0.7;
+      } else {
+        if (catMusic.volume > 0) {
+          lastNonZeroVolume = catMusic.volume;
+        }
+        catMusic.muted = true;
+      }
+      localStorage.setItem(volumeStorageKey, String(catMusic.muted ? 0 : catMusic.volume));
+      updateVolumeControls();
+    });
+
+    const volumeSlider = document.createElement("input");
+    volumeSlider.className = "music-volume-slider";
+    volumeSlider.type = "range";
+    volumeSlider.min = "0";
+    volumeSlider.max = "1";
+    volumeSlider.step = "0.01";
+    volumeSlider.addEventListener("input", function (event) {
+      event.stopPropagation();
+      const nextVolume = parseFloat(volumeSlider.value);
+      catMusic.volume = nextVolume;
+      catMusic.muted = nextVolume === 0;
+      if (nextVolume > 0) {
+        lastNonZeroVolume = nextVolume;
+      }
+      localStorage.setItem(volumeStorageKey, String(nextVolume));
+      updateVolumeControls();
+    });
+
+    volumeBox.appendChild(muteButton);
+    volumeBox.appendChild(volumeSlider);
+    player.appendChild(volumeBox);
+
     screenshot.addEventListener("click", function () {
       playScreenshotMusic(screenshot);
     });
@@ -307,5 +466,93 @@ if (catMusic) {
   ["play", "pause", "ended", "error"].forEach(function (eventName) {
     catMusic.addEventListener(eventName, updateMusicControls);
   });
+  catMusic.addEventListener("volumechange", updateVolumeControls);
   updateMusicControls();
+  updateVolumeControls();
+}
+
+const charactersSlider = document.querySelector(".characters-slider");
+
+if (charactersSlider) {
+  const track = charactersSlider.querySelector(".slider-track");
+  const slides = charactersSlider.querySelectorAll(".character-slide");
+  const prevButton = charactersSlider.querySelector(".slider-prev");
+  const nextButton = charactersSlider.querySelector(".slider-next");
+  const dotsContainer = document.querySelector(".slider-dots");
+  const counter = document.querySelector(".slider-counter");
+  let currentIndex = 0;
+  let touchStartX = null;
+
+  const dots = Array.from(slides).map(function (slide, index) {
+    const dot = document.createElement("button");
+    const ukLabel = "Персонаж " + (index + 1);
+    const enLabel = "Character " + (index + 1);
+    dot.className = "slider-dot";
+    dot.type = "button";
+    dot.setAttribute("role", "tab");
+    dot.setAttribute("data-uk-aria-label", ukLabel);
+    dot.setAttribute("data-en-aria-label", enLabel);
+    dot.setAttribute("aria-label", document.documentElement.lang === "en" ? enLabel : ukLabel);
+    dot.addEventListener("click", function () {
+      goToSlide(index);
+    });
+    if (dotsContainer) {
+      dotsContainer.appendChild(dot);
+    }
+    return dot;
+  });
+
+  function goToSlide(index) {
+    currentIndex = (index + slides.length) % slides.length;
+    track.style.transform = "translateX(-" + (currentIndex * 100) + "%)";
+
+    dots.forEach(function (dot, dotIndex) {
+      const isActive = dotIndex === currentIndex;
+      dot.classList.toggle("is-active", isActive);
+      dot.setAttribute("aria-selected", String(isActive));
+    });
+
+    if (counter) {
+      counter.textContent = (currentIndex + 1) + " / " + slides.length;
+    }
+  }
+
+  if (prevButton) {
+    prevButton.addEventListener("click", function () {
+      goToSlide(currentIndex - 1);
+    });
+  }
+
+  if (nextButton) {
+    nextButton.addEventListener("click", function () {
+      goToSlide(currentIndex + 1);
+    });
+  }
+
+  charactersSlider.addEventListener("keydown", function (event) {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      goToSlide(currentIndex - 1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      goToSlide(currentIndex + 1);
+    }
+  });
+
+  charactersSlider.addEventListener("pointerdown", function (event) {
+    touchStartX = event.clientX;
+  });
+
+  charactersSlider.addEventListener("pointerup", function (event) {
+    if (touchStartX === null) {
+      return;
+    }
+    const deltaX = event.clientX - touchStartX;
+    touchStartX = null;
+    if (Math.abs(deltaX) > 40) {
+      goToSlide(deltaX > 0 ? currentIndex - 1 : currentIndex + 1);
+    }
+  });
+
+  goToSlide(0);
 }
