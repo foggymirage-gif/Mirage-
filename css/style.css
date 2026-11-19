@@ -83,7 +83,7 @@ body.home-page {
 }
 
 body.hamster-page {
-  background-image: url("../images/lowpolynight.jpg");
+  background-image: url("../images/hamster/bgnight.png");
 }
 
 body.polterguy-page {
@@ -92,7 +92,7 @@ body.polterguy-page {
 
 html.light-theme body.hamster-page,
 body.hamster-page.light-theme {
-  background-image: url("../images/hamster/hamster-fon.webp");
+  background-image: url("../images/hamster/bgday.png");
 }
 
 html.light-theme body.polterguy-page,
@@ -1335,6 +1335,79 @@ html {
 .music-control:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
+}
+
+.music-progress {
+  --progress-percent: 0%;
+  position: absolute;
+  right: 68px;
+  bottom: 12px;
+  left: 12px;
+  z-index: 2;
+  width: auto;
+  height: 36px;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+  transition: opacity .2s ease, visibility .2s ease;
+}
+
+.music-player.is-active .music-progress {
+  opacity: 1;
+  visibility: visible;
+}
+
+.music-progress::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right,
+      #ff7777 0%,
+      #ff7777 var(--progress-percent),
+      rgba(255, 255, 255, .38) var(--progress-percent),
+      rgba(255, 255, 255, .38) 100%);
+}
+
+.music-progress::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #ff6363;
+  appearance: none;
+  -webkit-appearance: none;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .5);
+}
+
+.music-progress::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .38);
+}
+
+.music-progress::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: #ff7777;
+}
+
+.music-progress::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #ff6363;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .5);
+}
+
+.music-progress:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 999px;
 }
 
 .music-volume {

@@ -268,6 +268,7 @@ if (catMusic) {
       play: "Відтворити музику ",
       pause: "Призупинити музику ",
       restart: "Прослухати музику ще раз ",
+      seek: "Позиція треку",
       volume: "Гучність музики",
       mute: "Вимкнути звук",
       unmute: "Увімкнути звук"
@@ -276,6 +277,7 @@ if (catMusic) {
       play: "Play music ",
       pause: "Pause music ",
       restart: "Replay music ",
+      seek: "Track position",
       volume: "Music volume",
       mute: "Mute music",
       unmute: "Unmute music"
@@ -320,6 +322,24 @@ if (catMusic) {
       muteButton.title = activeMuteLabel;
       slider.setAttribute("aria-label", musicLabels[currentLanguage].volume);
       slider.title = musicLabels[currentLanguage].volume;
+    });
+  }
+
+  function updateProgressControls() {
+    const duration = Number.isFinite(catMusic.duration) ? catMusic.duration : 0;
+    const progress = duration > 0 ? catMusic.currentTime / duration : 0;
+    const currentLanguage = document.documentElement.lang === "en" ? "en" : "uk";
+
+    document.querySelectorAll(".music-progress").forEach(function (progressSlider) {
+      progressSlider.max = String(duration);
+      progressSlider.value = String(catMusic.currentTime);
+      progressSlider.style.setProperty("--progress-percent", Math.round(progress * 100) + "%");
+      ["uk", "en"].forEach(function (language) {
+        progressSlider.setAttribute("data-" + language + "-aria-label", musicLabels[language].seek);
+        progressSlider.setAttribute("data-" + language + "-title", musicLabels[language].seek);
+      });
+      progressSlider.setAttribute("aria-label", musicLabels[currentLanguage].seek);
+      progressSlider.title = musicLabels[currentLanguage].seek;
     });
   }
 
@@ -396,6 +416,23 @@ if (catMusic) {
     }
     player.appendChild(waveform);
 
+    const progressSlider = document.createElement("input");
+    progressSlider.className = "music-progress";
+    progressSlider.type = "range";
+    progressSlider.min = "0";
+    progressSlider.max = "0";
+    progressSlider.step = "0.01";
+    progressSlider.value = "0";
+    progressSlider.addEventListener("input", function (event) {
+      event.stopPropagation();
+      catMusic.currentTime = parseFloat(progressSlider.value);
+      updateProgressControls();
+    });
+    progressSlider.addEventListener("click", function (event) {
+      event.stopPropagation();
+    });
+    player.appendChild(progressSlider);
+
     const control = document.createElement("button");
     control.className = "music-control";
     control.type = "button";
@@ -467,7 +504,11 @@ if (catMusic) {
     catMusic.addEventListener(eventName, updateMusicControls);
   });
   catMusic.addEventListener("volumechange", updateVolumeControls);
+  ["timeupdate", "loadedmetadata", "durationchange"].forEach(function (eventName) {
+    catMusic.addEventListener(eventName, updateProgressControls);
+  });
   updateMusicControls();
+  updateProgressControls();
   updateVolumeControls();
 }
 
