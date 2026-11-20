@@ -4,50 +4,91 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nameless Cat — Mirage</title>
+  <title data-uk="Nameless Cat — Mirage" data-en="Nameless Cat — Mirage">Nameless Cat — Mirage</title>
+  <link rel="icon" type="image/png" href="images/miragelogo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <script>if (localStorage.getItem("mirage-theme") === "light") document.documentElement.classList.add("light-theme");</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    if (localStorage.getItem("mirage-theme") === "light") {
+      document.documentElement.classList.add("light-theme");
+    }
+  </script>
   <link rel="stylesheet" href="css/style.css">
-  <script src="js/script.js" defer></script>
 </head>
 
-<body class="game-page namelesscat-page" data-page="namelesscat" data-title-uk="Nameless Cat — Mirage"
-  data-title-en="Nameless Cat — Mirage">
+<body class="game-page namelesscat-page" data-page="namelesscat">
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
   <header class="site-header">
-    <a class="brand" href="index.html"><img src="images/miragelogo.png" alt=""><span>Mirage</span></a>
-    <div class="header-actions">
-      <button class="language-toggle" type="button" aria-label="Switch language to English">English</button>
-      <button class="theme-toggle" type="button" aria-label="Увімкнути світлу тему" title="Увімкнути світлу тему"><img
-          class="theme-icon" src="icons/sun.png" alt=""></button>
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="images/miragelogo.png" alt="Mirage">
+        <span>Mirage</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Навігація" data-uk-aria-label="Навігація" data-en-aria-label="Navigation">
+        <a class="nav-pill" href="index.html#games" data-uk="Усі ігри" data-en="All Games">Усі ігри</a>
+        <a class="nav-pill" href="hamster.html">Hamster Chief!</a>
+        <a class="nav-pill" href="polterguy.html">Polterguy</a>
+      </nav>
+
+      <div class="header-controls">
+        <button class="icon-pill cmd-toggle" type="button" title="Ctrl+K" aria-label="Палітра команд" data-uk-aria-label="Палітра команд" data-en-aria-label="Command palette">⌘K</button>
+        <button class="icon-pill trophy-toggle" type="button" aria-label="Досягнення" data-uk-aria-label="Досягнення" data-en-aria-label="Achievements">🏆 <span class="trophy-count">0/6</span></button>
+        <button class="icon-pill crt-toggle" type="button" aria-pressed="false" aria-label="CRT-режим" data-uk-aria-label="CRT-режим" data-en-aria-label="CRT mode">CRT</button>
+        <button class="icon-pill sfx-toggle" type="button" aria-pressed="false" aria-label="8-біт звуки" data-uk-aria-label="8-біт звуки" data-en-aria-label="8-bit SFX">SFX</button>
+        <button class="language-toggle" type="button" aria-label="Switch language" data-uk-aria-label="Перемкнути мову" data-en-aria-label="Switch language">EN</button>
+        <button class="theme-toggle" type="button" aria-label="Перемкнути тему" data-uk-aria-label="Перемкнути тему" data-en-aria-label="Toggle theme">
+          <img src="icons/sun.png" alt="Світла тема" data-uk-alt="Світла тема" data-en-alt="Light theme">
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="game-layout">
-    <a class="back-link" href="index.html" data-uk="← На головну" data-en="← Home">← На головну</a>
-
-    <section class="game-intro">
+  <main class="container game-layout">
+    <div class="game-intro">
+      <a class="back-link" href="index.html" data-uk="← Назад до каталогу" data-en="← Back to catalog">← Назад до каталогу</a>
       <div class="game-title-block">
+        <span class="section-eyebrow" data-uk="ІНДІ-ПЛАТФОРМЕР • OST" data-en="INDIE PLATFORMER • OST">ІНДІ-ПЛАТФОРМЕР • OST</span>
         <h1>Nameless Cat</h1>
-        <p class="genre" data-uk="Жанр: Платформер, пригоди" data-en="Genre: Platformer, adventure">Жанр: Платформер,
-          пригоди</p>
+        <p class="genre" data-uk="Жанр: екшн / пригодницький піксельний платформер" data-en="Genre: action / adventure pixel platformer">Жанр: екшн / пригодницький піксельний платформер</p>
       </div>
-      <img class="game-cover" src="images/cat.jpg" alt="Обкладинка гри Nameless Cat"
-        data-uk-alt="Обкладинка гри Nameless Cat" data-en-alt="Nameless Cat game cover">
-    </section>
+
+      <div class="game-meta-grid">
+        <div class="meta-card">
+          <span class="meta-label" data-uk="Розробник" data-en="Developer">Розробник</span>
+          <span class="meta-value">Kotoba Games</span>
+        </div>
+        <div class="meta-card">
+          <span class="meta-label" data-uk="Рік виходу" data-en="Release Year">Рік виходу</span>
+          <span class="meta-value">2020</span>
+        </div>
+        <div class="meta-card">
+          <span class="meta-label" data-uk="Платформи" data-en="Platforms">Платформи</span>
+          <span class="meta-value">Android / iOS</span>
+        </div>
+        <div class="meta-card">
+          <span class="meta-label" data-uk="Аудіо" data-en="Audio">Аудіо</span>
+          <span class="meta-value" data-uk="5 інтерактивних треків" data-en="5 Interactive Tracks">5 інтерактивних треків</span>
+        </div>
+      </div>
+
+      <nav class="section-jump-bar" aria-label="Розділи сторінки" data-uk-aria-label="Розділи сторінки" data-en-aria-label="Page sections">
+        <a href="#story" data-uk="Сюжет" data-en="Story">Сюжет</a>
+        <a href="#gameplay" data-uk="Геймплей та музика" data-en="Gameplay & OST">Геймплей та музика</a>
+        <a href="#highlights" data-uk="Особливості" data-en="Highlights">Особливості</a>
+        <span class="memory-hud" id="memory-hud" data-uk="✨ Спогади: 0/4" data-en="✨ Memories: 0/4">✨ Спогади: 0/4</span>
+      </nav>
+    </div>
 
     <article class="game-article">
-      <div class="spoiler-warning">
-        <div class="warning-copy">
-          <h2 class="warning-title" data-uk="Увага!!!" data-en="Warning!!!">Увага!!!</h2>
-          <p data-uk="У цій статті є спойлери до гри. Рекомендуємо ознайомитися з нею самостійно. Вона доступна у плеймаркеті!"
-            data-en="This article contains spoilers. We recommend playing the game first. It is available on Google Play!">
-            У цій статті є спойлери до гри. Рекомендуємо ознайомитися з нею самостійно. Вона доступна у плеймаркеті!</p>
+      <section class="spoiler-warning">
+        <div class="spoiler-content">
+          <h2 data-uk="Увага: спойлери!" data-en="Warning: spoilers!">Увага: спойлери!</h2>
+          <p data-uk="На цій сторінці є сюжетні деталі. Натисніть на котика праворуч, щоб почути «мяу», а нижче — на скріншоти, щоб увімкнути саундтрек!" data-en="This page contains story details. Click the cat on the right to hear a meow, and click the screenshots below to play the soundtrack!">На цій сторінці є сюжетні деталі. Натисніть на котика праворуч, щоб почути «мяу», а нижче — на скріншоти, щоб увімкнути саундтрек!</p>
         </div>
-
-        <button class="cat-character" type="button" aria-label="Натисни на котика, щоб він нявкнув"
-          data-uk-aria-label="Натисни на котика, щоб він нявкнув" data-en-aria-label="Click the cat to hear it meow">
+        <button class="cat-character" type="button" aria-label="Погладити котика" data-uk-aria-label="Погладити котика" data-en-aria-label="Pet the cat">
           <img class="cat-layer cat-tail" src="images/tail.png" alt="">
           <img class="cat-layer cat-torso" src="images/torso.png" alt="">
           <img class="cat-layer cat-ear cat-ear-one" src="images/ear1.png" alt="">
@@ -59,98 +100,106 @@
           <img class="cat-layer cat-light" src="images/light.png" alt="">
           <img class="cat-layer cat-light-two" src="images/light2.png" alt="">
         </button>
-      </div>
+      </section>
 
-      <h2 data-uk="Сюжет" data-en="Story" data-aos="fade-right">Сюжет</h2>
-      <div class="cat-content-row" data-aos="fade-right">
-        <p data-uk="Сюжет Nameless Cat розгортається навколо безіменного котика, який раптово опиняється у дивному й неприродному світі, оповненому химерних істот, пасток і загадкових локацій. Він не пам'ятає, хто він, звідки прийшов і чому потрапив у це місце. Єдине, що залишається попереду нього, — темний шлях, де відчутне прагнення повернутися до когось важливого, до людини, яку він любив. Саме це відчуття стає його дороговказом у подорожі."
-          data-en="Nameless Cat follows a nameless little cat who suddenly finds himself in a strange, unnatural world filled with bizarre creatures, traps, and mysterious places. He cannot remember who he is, where he came from, or why he is there. Ahead lies a dark path, guided by a longing to return to someone important: the person he loved. That feeling becomes his compass on the journey.">
-          Сюжет Nameless Cat розгортається навколо безіменного котика, який раптово опиняється у дивному й неприродному
-          світі, оповненому химерних істот, пасток і загадкових локацій. Він не пам'ятає, хто він, звідки прийшов і чому
-          потрапив у це місце. Єдине, що залишається попереду нього, — темний шлях, де відчутне прагнення повернутися до
-          когось важливого, до людини, яку він любив. Саме це відчуття стає його дороговказом у подорожі.</p>
-        <img class="music-screenshot" data-track="1" src="images/screenshot1.png"
-          alt="Скріншот 1 — локація з крижаними платформами" data-uk-alt="Скріншот 1 — локація з крижаними платформами"
-          data-en-alt="Screenshot 1 — an area with icy platforms" tabindex="0" role="button"
-          aria-label="Відтворити музику 1" data-uk-aria-label="Відтворити музику 1" data-en-aria-label="Play music 1">
-      </div>
+      <section class="reveal" id="story">
+        <div class="section-title-with-orb">
+          <h2 data-uk="Сюжет" data-en="Story">Сюжет</h2>
+          <button class="memory-orb" type="button" data-orb="1" aria-label="Зібрати осколок спогаду 1" data-uk-aria-label="Зібрати осколок спогаду 1" data-en-aria-label="Collect memory fragment 1">✦</button>
+        </div>
+        <div class="cat-content-row">
+          <p data-uk="Загадкова пригода, в якій маленький котик потрапляє в чужий, невідомий світ, сповнений тихих руїн, тіней і загадок. Йому доведеться подолати небезпечні випробування, зустріти таємничих істот і зрозуміти, як повернутися додому до своєї господарки." data-en="A mysterious adventure where a little cat falls into a strange, unfamiliar world filled with quiet ruins, shadows, and riddles. He must overcome dangerous trials, meet enigmatic creatures, and discover how to return home to his owner.">
+            Загадкова пригода, в якій маленький котик потрапляє в чужий, невідомий світ, сповнений тихих руїн, тіней і загадок. Йому доведеться подолати небезпечні випробування, зустріти таємничих істот і зрозуміти, як повернутися додому до своєї господарки.
+          </p>
+          <img class="music-screenshot" src="images/screenshot1.png" alt="Скріншот Nameless Cat 1" data-uk-alt="Скріншот Nameless Cat 1" data-en-alt="Nameless Cat screenshot 1" data-track="1">
+        </div>
+      </section>
 
-      <div class="cat-content-row reverse" data-aos="fade-left">
-        <img class="music-screenshot" data-track="2" src="images/screenshot2.png"
-          alt="Скріншот 2 — котик досліджує темну локацію" data-uk-alt="Скріншот 2 — котик досліджує темну локацію"
-          data-en-alt="Screenshot 2 — the cat explores a dark area" tabindex="0" role="button"
-          aria-label="Відтворити музику 2" data-uk-aria-label="Відтворити музику 2" data-en-aria-label="Play music 2">
-        <p data-uk="Просуваючись крізь світ, кіт поступово відкриває фрагменти власної пам'яті. Наприкінці кожного рівня він знаходить білу сфероподібну істоту, яка така ж загадкова, як і сам котик. Вона нагадує йому про дім, господиню, моменти спокою й тепла, які колись були його життям. Чим далі він іде, тим чіткіше розуміє, що цей дивний світ — не просто місце, а своєрідний шлях крізь забуття, який він мусить пройти, щоб повернутися до реальності."
-          data-en="As he travels through this world, the cat gradually uncovers fragments of his memory. At the end of each level, he finds a white, sphere-like creature as mysterious as he is. It reminds him of home, his owner, and the peaceful, warm moments that once made up his life. The farther he goes, the more he understands that this strange world is not just a place, but a passage through forgetfulness that he must cross to return to reality.">
-          Просуваючись крізь світ, кіт поступово відкриває фрагменти власної пам'яті. Наприкінці кожного рівня він
-          знаходить білу сфероподібну істоту, яка така ж загадкова, як і сам котик. Вона нагадує йому про дім,
-          господиню, моменти спокою й тепла, які колись були його життям. Чим далі він іде, тим чіткіше розуміє, що цей
-          дивний світ — не просто місце, а своєрідний шлях крізь забуття, який він мусить пройти, щоб повернутися до
-          реальності.</p>
-      </div>
+      <section class="reveal" id="gameplay">
+        <div class="section-title-with-orb">
+          <h2 data-uk="Геймплей та атмосфера" data-en="Gameplay & Atmosphere">Геймплей та атмосфера</h2>
+          <button class="memory-orb" type="button" data-orb="2" aria-label="Зібрати осколок спогаду 2" data-uk-aria-label="Зібрати осколок спогаду 2" data-en-aria-label="Collect memory fragment 2">✦</button>
+        </div>
+        <div class="cat-content-row reverse">
+          <img class="music-screenshot" src="images/screenshot2.png" alt="Скріншот Nameless Cat 2" data-uk-alt="Скріншот Nameless Cat 2" data-en-alt="Nameless Cat screenshot 2" data-track="2">
+          <p data-uk="На кожному рівні гравець має відкривати нові здібності та збирати фрагменти спогадів. Особлива механіка — телепортація, яка дає змогу долати прірви, уникати пасток і знаходити приховані маршрути." data-en="Across every level, you unlock new abilities and gather scattered memory fragments. A signature mechanic is teleportation, letting you cross wide chasms, dodge traps, and reach hidden routes.">
+            На кожному рівні гравець має відкривати нові здібності та збирати фрагменти спогадів. Особлива механіка — телепортація, яка дає змогу долати прірви, уникати пасток і знаходити приховані маршрути.
+          </p>
+        </div>
 
-      <div class="cat-content-row" data-aos="fade-right">
-        <p data-uk="На своєму шляху кіт зустрічає різних істот — одні допомагають йому, інші випробовують. Він взаємодіє з ними, навчається використовувати свою незвичайну здатність вселятися в об'єкти, щоб долати перешкоди й рухатися далі. Кожна глава світу має власну атмосферу, нові механіки та нових ворогів, а разом із ними — нові спогади, які поступово складаються в цілісну картину його життя."
-          data-en="Along the way, the cat meets many creatures: some help him, while others put him to the test. He learns to use his unusual ability to possess objects, overcome obstacles, and move forward. Each chapter has its own atmosphere, mechanics, and enemies, along with new memories that gradually form a complete picture of his life.">
-          На своєму шляху кіт зустрічає різних істот — одні допомагають йому, інші випробовують. Він взаємодіє з ними,
-          навчається використовувати свою незвичайну здатність вселятися в об'єкти, щоб долати перешкоди й рухатися
-          далі. Кожна глава світу має власну атмосферу, нові механіки та нових ворогів, а разом із ними — нові спогади,
-          які поступово складаються в цілісну картину його життя.</p>
-        <img class="music-screenshot" data-track="3" src="images/screenshot3.png" alt="Скріншот 3 — одна з локацій гри"
-          data-uk-alt="Скріншот 3 — одна з локацій гри" data-en-alt="Screenshot 3 — a location from the game"
-          tabindex="0" role="button" aria-label="Відтворити музику 3" data-uk-aria-label="Відтворити музику 3"
-          data-en-aria-label="Play music 3">
-      </div>
+        <div class="cat-content-row">
+          <p data-uk="Стиль гри — зворушливе піксель-арт ретро, а кожна локація змінює не лише кольори та перешкоди, а й настрій. Придивившись до фонів, можна помітити тонкі натяки на минуле героя." data-en="The game shines with heartfelt pixel art where every chapter shifts not only its palette and hazards, but its emotional tone. Looking closely at the backgrounds reveals subtle hints about the cat's past.">
+            Стиль гри — зворушливе піксель-арт ретро, а кожна локація змінює не лише кольори та перешкоди, а й настрій. Придивившись до фонів, можна помітити тонкі натяки на минуле героя.
+          </p>
+          <img class="music-screenshot" src="images/screenshot3.png" alt="Скріншот Nameless Cat 3" data-uk-alt="Скріншот Nameless Cat 3" data-en-alt="Nameless Cat screenshot 3" data-track="3">
+        </div>
 
-      <p data-aos="fade-left"
-        data-uk="У фіналі стає зрозуміло, що вся ця подорож була шляхом повернення до себе. Кіт долає останні випробування, відновлює пам'ять і нарешті згадує свого господаря-людину, яка любила його й чекала. Сюжет завершується тихим, емоційним відчуттям повернення додому, коли маленький мандрівник нарешті знаходить шлях назад до того, хто був для нього всім."
-        data-en="By the end, it becomes clear that the journey was a way of finding himself again. The cat overcomes his final trials, regains his memory, and remembers the person who loved him and waited for him. The story closes with a quiet, moving homecoming as the little traveler finds his way back to the one who meant everything to him.">
-        У фіналі стає зрозуміло, що вся ця подорож була шляхом повернення до себе. Кіт долає останні випробування,
-        відновлює пам'ять і нарешті згадує свого господаря-людину, яка любила його й чекала. Сюжет завершується тихим,
-        емоційним відчуттям повернення додому, коли маленький мандрівник нарешті знаходить шлях назад до того, хто був
-        для нього всім.</p>
+        <div class="cat-content-row reverse">
+          <img class="music-screenshot" src="images/screenshot4.png" alt="Скріншот Nameless Cat 4" data-uk-alt="Скріншот Nameless Cat 4" data-en-alt="Nameless Cat screenshot 4" data-track="4">
+          <p data-uk="Боси тут перевіряють не лише швидкість реакції, а й ритм. Достатньо кілька разів вивчити патерни рухів, щоб перетворити складний бій на точний танець." data-en="Boss encounters test rhythm as much as reflexes. Learning their movement patterns turns even the toughest fight into a clean, satisfying dance.">
+            Боси тут перевіряють не лише швидкість реакції, а й ритм. Достатньо кілька разів вивчити патерни рухів, щоб перетворити складний бій на точний танець.
+          </p>
+        </div>
 
-      <h2 data-uk="Геймплей" data-en="Gameplay" data-aos="fade-right">Геймплей</h2>
-      <div class="cat-content-row reverse" data-aos="fade-left">
-        <img class="music-screenshot" data-track="4" src="images/screenshot4.png"
-          alt="Скріншот 4 — платформерна ділянка" data-uk-alt="Скріншот 4 — платформерна ділянка"
-          data-en-alt="Screenshot 4 — a platforming section" tabindex="0" role="button" aria-label="Відтворити музику 4"
-          data-uk-aria-label="Відтворити музику 4" data-en-aria-label="Play music 4">
-        <p data-uk="Це плавна подорож крізь платформерні рівні, де ти керуєш котом, долаєш пастки, ухиляєшся від ворогів і використовуєш особливу здатність вселятися в об'єкти, щоб просуватися далі. У грі все тримається на відчутті взаємодії з дивним світом, який реагує на кожен твій рух. Саме так і формується геймплей — процес взаємодії гравця з ігровим середовищем."
-          data-en="This is a smooth journey through platforming levels where you guide the cat, overcome traps, dodge enemies, and possess objects to make progress. The game is all about interacting with a strange world that responds to your every move. That interaction between the player and the game world is at the heart of its gameplay.">
-          Це плавна подорож крізь платформерні рівні, де ти керуєш котом, долаєш пастки, ухиляєшся від ворогів і
-          використовуєш особливу здатність вселятися в об'єкти, щоб просуватися далі. У грі все тримається на відчутті
-          взаємодії з дивним світом, який реагує на кожен твій рух. Саме так і формується геймплей — процес взаємодії
-          гравця з ігровим середовищем.</p>
-      </div>
+        <div class="cat-content-row">
+          <p data-uk="Меланхолійна фортепіанна та ембієнт-музика — серце Nameless Cat. Натисніть на будь-який із п'яти скріншотів, щоб прослухати треки прямо на цій сторінці!" data-en="Melancholic piano and ambient melodies form the heart of Nameless Cat. Click any of the five screenshots to listen to the tracks right on this page!">
+            Меланхолійна фортепіанна та ембієнт-музика — серце Nameless Cat. Натисніть на будь-який із п'яти скріншотів, щоб прослухати треки прямо на цій сторінці!
+          </p>
+          <img class="music-screenshot" src="images/screenshot5.png" alt="Скріншот Nameless Cat 5" data-uk-alt="Скріншот Nameless Cat 5" data-en-alt="Nameless Cat screenshot 5" data-track="5">
+        </div>
+        <div class="orb-row-right">
+          <button class="memory-orb" type="button" data-orb="3" aria-label="Зібрати осколок спогаду 3" data-uk-aria-label="Зібрати осколок спогаду 3" data-en-aria-label="Collect memory fragment 3">✦</button>
+        </div>
+      </section>
 
-      <div class="cat-content-row" data-aos="fade-right">
-        <p data-uk="Ти постійно рухаєшся вперед крізь локації, що нагадують фрагменти сну: вони то спокійні й майже порожні, то раптово наповнюються небезпечними істотами, які змушують діяти швидше. Кіт стрибає, ухиляється, шукає безпечні платформи, а інколи мусить зупинитися, щоб зрозуміти, як саме пройти чергову пастку. Рівні побудовані так, що кожен новий крок вимагає уважності: інколи потрібно вираховувати правильний момент для стрибка, інколи — знайти прихований шлях, а інколи — використати здатність кота вселятися в об'єкти, щоб перемістити платформу, активувати механізм чи відкрити прохід."
-          data-en="You keep moving through locations that feel like fragments of a dream: some are quiet and nearly empty, while others suddenly fill with dangerous creatures that demand quick reactions. The cat jumps, dodges, and searches for safe platforms, sometimes stopping to figure out how to get past a trap. Every step calls for attention: time a jump, find a hidden path, or possess an object to move a platform, activate a mechanism, or open a passage.">
-          Ти постійно рухаєшся вперед крізь локації, що нагадують фрагменти сну: вони то спокійні й майже порожні, то
-          раптово наповнюються небезпечними істотами, які змушують діяти швидше. Кіт стрибає, ухиляється, шукає безпечні
-          платформи, а інколи мусить зупинитися, щоб зрозуміти, як саме пройти чергову пастку. Рівні побудовані так, що
-          кожен новий крок вимагає уважності: інколи потрібно вираховувати правильний момент для стрибка, інколи —
-          знайти прихований шлях, а інколи — використати здатність кота вселятися в об'єкти, щоб перемістити платформу,
-          активувати механізм чи відкрити прохід.</p>
-        <img class="music-screenshot" data-track="5" src="images/screenshot5.png"
-          alt="Скріншот 5 — червоний кіт стрибає" data-uk-alt="Скріншот 5 — червоний кіт стрибає"
-          data-en-alt="Screenshot 5 — the red cat jumps" tabindex="0" role="button" aria-label="Відтворити музику 5"
-          data-uk-aria-label="Відтворити музику 5" data-en-aria-label="Play music 5">
-      </div>
+      <section class="highlights-section reveal" id="highlights">
+        <div class="section-title-with-orb">
+          <h2 data-uk="Особливості гри" data-en="Game Highlights">Особливості гри</h2>
+          <button class="memory-orb" type="button" data-orb="4" aria-label="Зібрати осколок спогаду 4" data-uk-aria-label="Зібрати осколок спогаду 4" data-en-aria-label="Collect memory fragment 4">✦</button>
+        </div>
+        <div class="highlights-grid">
+          <div class="highlight-card">
+            <h3 data-uk="Від студії Kotoba Games" data-en="By Kotoba Games">Від студії Kotoba Games</h3>
+            <p data-uk="Незалежна студія з Гонконгу випустила гру у 2020 році для Android та iOS, здобувши любов тисяч гравців за емоційний фінал." data-en="Released in 2020 by Hong Kong indie studio Kotoba Games for Android and iOS, winning players' hearts with its emotional finale.">Незалежна студія з Гонконгу випустила гру у 2020 році для Android та iOS, здобувши любов тисяч гравців за емоційний фінал.</p>
+          </div>
+          <div class="highlight-card">
+            <h3 data-uk="Діалоги без зайвих слів" data-en="Storytelling Through Mood">Діалоги без зайвих слів</h3>
+            <p data-uk="Мінімалістичні діалоги та символічні предмети поступово складаються в цілісну й дуже теплу історію." data-en="Minimalist dialogue and symbolic collectibles gradually piece together a deeply touching story.">Мінімалістичні діалоги та символічні предмети поступово складаються в цілісну й дуже теплу історію.</p>
+          </div>
+          <div class="highlight-card">
+            <h3 data-uk="Чесний платформер" data-en="Crisp Platforming">Чесний платформер</h3>
+            <p data-uk="Зручне керування, миттєві чекпоїнти й секретні банки з рибним кормом для справжніх дослідників." data-en="Tight controls, instant checkpoints, and hidden cans of cat food for dedicated explorers.">Зручне керування, миттєві чекпоїнти й секретні банки з рибним кормом для справжніх дослідників.</p>
+          </div>
+        </div>
+        <div class="memory-reward-card" id="memory-reward-card" hidden>
+          <span class="section-eyebrow" data-uk="СЕКРЕТНИЙ СПОГАД ВІДКРИТО" data-en="SECRET MEMORY UNLOCKED">СЕКРЕТНИЙ СПОГАД ВІДКРИТО</span>
+          <p data-uk="«Навіть без імені, маленьке серце пам'ятає тепло рук, що чекають удома.» — Дякуємо, що зібрали всі 4 осколки!" data-en="“Even without a name, a tiny heart remembers the warmth of the hands waiting back home.” — Thank you for gathering all 4 fragments!">«Навіть без імені, маленьке серце пам'ятає тепло рук, що чекають удома.» — Дякуємо, що зібрали всі 4 осколки!</p>
+        </div>
+      </section>
     </article>
   </main>
 
-  <audio id="cat-meow" preload="auto" src="images/meow.mp3"></audio>
+  <audio id="cat-meow" src="images/meow.mp3" preload="auto"></audio>
   <audio id="cat-music" preload="none"></audio>
 
-  <footer class="site-footer reveal">
-    <a class="footer-brand" href="index.html">Mirage</a>
-    <div class="support">
-      <span data-uk="Підтримка" data-en="Support">Підтримка</span>
-      <a href="mailto:foggymirage@gmail.com">foggymirage@gmail.com</a>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-title">Mirage</span>
+        <p data-uk="Піксельний портал про ігри з душею" data-en="A pixel portal about games with soul">Піксельний портал про ігри з душею</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html" data-uk="Головна" data-en="Home">Головна</a>
+        <a href="hamster.html">Hamster Chief!</a>
+        <a href="polterguy.html">Polterguy</a>
+      </div>
+      <div class="footer-meta" data-uk="© 2026 Mirage" data-en="© 2026 Mirage">© 2026 Mirage</div>
     </div>
   </footer>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Вгору" data-uk-aria-label="Вгору" data-en-aria-label="Back to top">↑</button>
+
+  <script src="js/script.js"></script>
 </body>
 
 </html>

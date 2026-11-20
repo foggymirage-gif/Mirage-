@@ -1,92 +1,222 @@
 <!DOCTYPE html>
 <html lang="uk">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Go! Go! Hamster Chief! — Mirage</title>
+  <title data-uk="Go! Go! Hamster Chief! — Mirage" data-en="Go! Go! Hamster Chief! — Mirage">Go! Go! Hamster Chief! — Mirage</title>
+  <link rel="icon" type="image/png" href="images/miragelogo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <script>if (localStorage.getItem("mirage-theme") === "light") document.documentElement.classList.add("light-theme");</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    if (localStorage.getItem("mirage-theme") === "light") {
+      document.documentElement.classList.add("light-theme");
+    }
+  </script>
   <link rel="stylesheet" href="css/style.css">
-  <script src="js/script.js" defer></script>
 </head>
-<body class="game-page hamster-page" data-page="hamster" data-title-uk="Go! Go! Hamster Chief! — Mirage" data-title-en="Go! Go! Hamster Chief! — Mirage">
-  <header class="site-header reveal">
-    <a class="brand" href="index.html"><img src="images/miragelogo.png" alt=""><span>Mirage</span></a>
-    <div class="header-actions">
-      <button class="language-toggle" id="language-button" type="button" aria-label="Switch language to English">English</button>
-      <button class="theme-toggle" type="button" aria-label="Увімкнути світлу тему" title="Увімкнути світлу тему"><img class="theme-icon" src="icons/sun.png" alt=""></button>
+
+<body class="game-page hamster-page" data-page="hamster">
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="images/miragelogo.png" alt="Mirage">
+        <span>Mirage</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Навігація" data-uk-aria-label="Навігація" data-en-aria-label="Navigation">
+        <a class="nav-pill" href="index.html#games" data-uk="Усі ігри" data-en="All Games">Усі ігри</a>
+        <a class="nav-pill" href="polterguy.html">Polterguy</a>
+        <a class="nav-pill" href="namelesscat.html">Nameless Cat</a>
+      </nav>
+
+      <div class="header-controls">
+        <button class="icon-pill cmd-toggle" type="button" title="Ctrl+K" aria-label="Палітра команд" data-uk-aria-label="Палітра команд" data-en-aria-label="Command palette">⌘K</button>
+        <button class="icon-pill trophy-toggle" type="button" aria-label="Досягнення" data-uk-aria-label="Досягнення" data-en-aria-label="Achievements">🏆 <span class="trophy-count">0/6</span></button>
+        <button class="icon-pill crt-toggle" type="button" aria-pressed="false" aria-label="CRT-режим" data-uk-aria-label="CRT-режим" data-en-aria-label="CRT mode">CRT</button>
+        <button class="icon-pill sfx-toggle" type="button" aria-pressed="false" aria-label="8-біт звуки" data-uk-aria-label="8-біт звуки" data-en-aria-label="8-bit SFX">SFX</button>
+        <button class="language-toggle" type="button" aria-label="Switch language" data-uk-aria-label="Перемкнути мову" data-en-aria-label="Switch language">EN</button>
+        <button class="theme-toggle" type="button" aria-label="Перемкнути тему" data-uk-aria-label="Перемкнути тему" data-en-aria-label="Toggle theme">
+          <img src="icons/sun.png" alt="Світла тема" data-uk-alt="Світла тема" data-en-alt="Light theme">
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="game-layout">
-    <a class="back-link reveal" href="index.html" data-uk="← На головну" data-en="← Home">← На головну</a>
-    <section class="game-intro reveal">
+  <main class="container game-layout">
+    <div class="game-intro">
+      <a class="back-link" href="index.html" data-uk="← Назад до каталогу" data-en="← Back to catalog">← Назад до каталогу</a>
       <div class="game-title-block">
-        <h1>Go! Go! Hamster<br>Chief</h1>
-        <p class="genre" data-uk="Жанр: Жахи" data-en="Genre: Horror">Жанр: Жахи</p>
+        <span class="section-eyebrow" data-uk="ОГЛЯД ГРИ" data-en="GAME SPOTLIGHT">ОГЛЯД ГРИ</span>
+        <h1>Go! Go! Hamster Chief!</h1>
+        <p class="genre" data-uk="Жанр: кулінарний симулятор / горор" data-en="Genre: cooking simulator / horror">Жанр: кулінарний симулятор / горор</p>
       </div>
-      <img class="game-cover" src="images/gghc.png" alt="Скріншот Go! Go! Hamster Chief!" data-uk-alt="Скріншот Go! Go! Hamster Chief!" data-en-alt="Go! Go! Hamster Chief! screenshot">
-    </section>
 
-    <article class="game-article reveal">
-      <div class="spoiler-warning">
-        <div class="warning-copy">
-          <h2 class="warning-title" data-uk="Увага!!!" data-en="Warning!!!">Увага!!!</h2>
-          <p data-uk="У цій статті є спойлери до гри. Рекомендуємо спочатку ознайомитися з нею самостійно. Гра безкоштовна і її можна завантажити через Steam!" data-en="This article contains spoilers. We recommend playing the game first. It is free to download on Steam!">У цій статті є спойлери до гри. Рекомендуємо спочатку ознайомитися з нею самостійно. Гра безкоштовна і її можна завантажити через Steam!</p>
+      <div class="game-meta-grid">
+        <div class="meta-card">
+          <span class="meta-label" data-uk="Розробник" data-en="Developer">Розробник</span>
+          <span class="meta-value">Loafsoft</span>
         </div>
-        <img class="mascot hamster-mascot" src="images/hamster.png" alt="Хом'як-кухар" data-uk-alt="Хом'як-кухар" data-en-alt="Hamster chef">
+        <div class="meta-card">
+          <span class="meta-label" data-uk="Реліз" data-en="Release">Реліз</span>
+          <span class="meta-value">2023 (itch.io) / 2024 (Steam)</span>
+        </div>
+        <div class="meta-card">
+          <span class="meta-label" data-uk="Платформи" data-en="Platforms">Платформи</span>
+          <span class="meta-value">Windows (Steam, itch.io)</span>
+        </div>
+        <div class="meta-card">
+          <span class="meta-label" data-uk="Модель" data-en="Price">Модель</span>
+          <span class="meta-value" data-uk="Безкоштовно" data-en="Free to Play">Безкоштовно</span>
+        </div>
       </div>
 
-      <section class="hamster-story">
-        <h2 data-uk="Сюжет" data-en="Story">Сюжет</h2>
-        <p data-uk="Ми граємо за хом’ячка-кухаря, який готує та доставляє смачні страви своїм лісовим друзям. Спочатку все виглядає максимально затишно та мирно: ми виконуємо прості замовлення для жабеняти Хоппера та кролика Бенжаміна. Але незабаром наш білий та пухнастий стрибун починає вередувати:" data-en="We play as a chef hamster who cooks and delivers delicious meals to his friends in the forest. At first, everything seems cozy and peaceful: we complete simple orders for Hopper the frog and Benjamin the rabbit. But soon our fluffy white jumper starts to complain:">Ми граємо за хом’ячка-кухаря, який готує та доставляє смачні страви своїм лісовим друзям. Спочатку все виглядає максимально затишно та мирно: ми виконуємо прості замовлення для жабеняти Хоппера та кролика Бенжаміна. Але незабаром наш білий та пухнастий стрибун починає вередувати:</p>
-        <p class="story-quote" data-uk="«Твої страви надто банальні! Кого взагалі можна вразити нарізаною морквою з капустою? Якщо ти хочеш виграти цьогорічний кулінарний конкурс, принеси мені салат із моркви та пурпурної цибулі!»" data-en="“Your dishes are far too ordinary! Who could possibly be impressed by sliced carrots and cabbage? If you want to win this year’s cooking contest, bring me a salad with carrots and purple onion!”">«Твої страви надто банальні! Кого взагалі можна вразити нарізаною морквою з капустою? Якщо ти хочеш виграти цьогорічний кулінарний конкурс, принеси мені салат із моркви та пурпурної цибулі!»</p>
-        <p data-uk="Проблема в тому, що пурпурна цибуля не росте в нашому селищі. За запитанням ми звертаємося до Хоппера, і той згадує:" data-en="The problem is that purple onion doesn’t grow in our village. We ask Hopper about it, and he recalls:">Проблема в тому, що пурпурна цибуля не росте в нашому селищі. За запитанням ми звертаємося до Хоппера, і той згадує:</p>
-        <p class="story-quote" data-uk="«Пурпурна цибуля? Хмм, дідусь колись розповідав, що бачив її в лісі за кам’яним муром. За моїм будинком праворуч є прохід... О, до речі, ти теж чуєш цей дивний статичний шум?»" data-en="“Purple onion? Hmm, Grandpa once told me he saw some in the forest beyond the stone wall. There’s a passage to the right behind my house... Oh, by the way, can you hear that strange static too?”">«Пурпурна цибуля? Хмм, дідусь колись розповідав, що бачив її в лісі за кам’яним муром. За моїм будинком праворуч є прохід... О, до речі, ти теж чуєш цей дивний статичний шум?»</p>
-        <p data-uk="Відправившись до лісу, хом’як теж помічає дивний гул та фоновий шум і розуміє, що тут небезпечно. Єдина порада гри — ховатися в норах, коли шум посилюється. Знайшовши чотири цибулини, головний герой повертається додому вже глибокої ночі. Через сильний головний біль він вирішує відкласти готування на завтра." data-en="Once in the forest, the hamster also notices a strange hum and background noise, and realizes the place is dangerous. The game offers just one piece of advice: hide in burrows when the noise grows louder. After finding four onions, the hero returns home late at night. His headache is so bad that he decides to put off cooking until tomorrow.">Відправившись до лісу, хом’як теж помічає дивний гул та фоновий шум і розуміє, що тут небезпечно. Єдина порада гри — ховатися в норах, коли шум посилюється. Знайшовши чотири цибулини, головний герой повертається додому вже глибокої ночі. Через сильний головний біль він вирішує відкласти готування на завтра.</p>
-        <p data-uk="Наступного дня, приготувавши омріяний салат, ми віддаємо замовлення Бенжаміну. Кролик вражений, але поводиться вкрай дивно:" data-en="The next day, after making the long-awaited salad, we deliver it to Benjamin. The rabbit is impressed, but acts very strangely:">Наступного дня, приготувавши омріяний салат, ми віддаємо замовлення Бенжаміну. Кролик вражений, але поводиться вкрай дивно:</p>
-        <p class="story-quote" data-uk="«Це... тепер моє...»" data-en="“This... is mine now...”">«Це... тепер моє...»</p>
-        <p data-uk="Одразу після цього надходить нове замовлення від Хоппера — смажені гриби. Їх у селі також немає. Коли ми розпитуємо жабеня, воно стривожено відповідає:" data-en="Right after that, a new order comes in from Hopper: fried mushrooms. The village has none of those either. When we ask the frog about them, he answers anxiously:">Одразу після цього надходить нове замовлення від Хоппера — смажені гриби. Їх у селі також немає. Коли ми розпитуємо жабеня, воно стривожено відповідає:</p>
-        <p class="story-quote" data-uk="«Гриби, напевно, теж ростуть у лісі... Але мене більше хвилює мій дідусь. Коли Хоп-Поп почув, що ти ходив за кам’яний мур, він дуже розлютився і кудись пішов... Благаю, знайди його!»" data-en="“The mushrooms probably grow in the forest too... But I’m more worried about my grandpa. When Hop-Pop heard you’d gone beyond the stone wall, he got really angry and went somewhere... Please, find him!”">«Гриби, напевно, теж ростуть у лісі... Але мене більше хвилює мій дідусь. Коли Хоп-Поп почув, що ти ходив за кам’яний мур, він дуже розлютився і кудись пішов... Благаю, знайди його!»</p>
-        <p data-uk="Проте незабаром з'ясовується жахлива правда: дідуся Хоппера вже кілька місяців ніхто не бачив, а його будинок давно порожній. Мале жабеня просто відмовлялося в це вірити..." data-en="But soon a horrible truth comes to light: no one has seen Hopper’s grandpa for months, and his house has been empty for a long time. The little frog simply refused to believe it...">Проте незабаром з'ясовується жахлива правда: дідуся Хоппера вже кілька місяців ніхто не бачив, а його будинок давно порожній. Мале жабеня просто відмовлялося в це вірити...</p>
-        <p data-uk="Наступні кілька днів проходять відносно спокійно, поки в один туманний ранок все остаточно не рушиться. Замовлень немає, а на телефон надходить дзвінок від Бенжаміна. Його голос звучить моторошно й неприродно:" data-en="The next few days pass relatively peacefully, until everything falls apart one foggy morning. There are no orders, and then a call from Benjamin comes through. His voice sounds eerie and unnatural:">Наступні кілька днів проходять відносно спокійно, поки в один туманний ранок все остаточно не рушиться. Замовлень немає, а на телефон надходить дзвінок від Бенжаміна. Його голос звучить моторошно й неприродно:</p>
-        <p class="story-quote" data-uk="«Доброго ранку! Знаєш, твої страви — це щось неймовірне. Але тепер мене цікавиш тільки ти... Приходь швидше. Я на тебе ДУЖЕ чекаю...»" data-en="“Good morning! You know, your cooking is incredible. But now you’re the only thing I’m interested in... Hurry over. I’m REALLY looking forward to seeing you...”">«Доброго ранку! Знаєш, твої страви — це щось неймовірне. Але тепер мене цікавиш тільки ти... Приходь швидше. Я на тебе ДУЖЕ чекаю...»</p>
-        <p data-uk="Наближаючись до його будинку, хом’ячок відчуває виразне передчуття біди. І не дарма: виявляється, що пурпурна цибуля та лісові гриби були уражені цифровим вірусом — «глючним» монстром із лісу. Усі звірі, які куштували їжу, оскаженіли й перетворилися на монстрів. Тепер кулінарна казка перетворюється на боротьбу за виживання: нам доведеться терміново тікати з містечка, відбиваючись від кошмару, що розростається довкола." data-en="As the hamster approaches Benjamin’s house, he has a strong sense that something is terribly wrong. And for good reason: the purple onion and forest mushrooms were infected by a digital virus — a “glitch” monster from the forest. Every animal that tasted the food went mad and turned into a monster. The cooking fairy tale has become a fight for survival: we must flee town at once, fighting back against the nightmare spreading all around us.">Наближаючись до його будинку, хом’ячок відчуває виразне передчуття біди. І не дарма: виявляється, що пурпурна цибуля та лісові гриби були уражені цифровим вірусом — «глючним» монстром із лісу. Усі звірі, які куштували їжу, оскаженіли й перетворилися на монстрів. Тепер кулінарна казка перетворюється на боротьбу за виживання: нам доведеться терміново тікати з містечка, відбиваючись від кошмару, що розростається довкола.</p>
+      <nav class="section-jump-bar" aria-label="Розділи сторінки" data-uk-aria-label="Розділи сторінки" data-en-aria-label="Page sections">
+        <a href="#story" data-uk="Сюжет" data-en="Story">Сюжет</a>
+        <a href="#characters" data-uk="Персонажі" data-en="Characters">Персонажі</a>
+        <a href="#highlights" data-uk="Чому варто зіграти" data-en="Highlights">Чому варто зіграти</a>
+      </nav>
+    </div>
+
+    <article class="game-article">
+      <section class="spoiler-warning">
+        <div class="spoiler-content">
+          <h2 data-uk="Увага: спойлери!" data-en="Warning: spoilers!">Увага: спойлери!</h2>
+          <p data-uk="На цій сторінці є сюжетні деталі та секрети. Але якщо не боїтеся — ласкаво просимо на кухню." data-en="This page contains story details and secrets. If you don't mind — welcome to the kitchen.">На цій сторінці є сюжетні деталі та секрети. Але якщо не боїтеся — ласкаво просимо на кухню.</p>
+        </div>
+        <img class="hamster-mascot" src="images/hamster.png" alt="Персонаж Go! Go! Hamster Chief!">
       </section>
 
-      <h2 class="characters-title" data-uk="Персонажі" data-en="Characters">Персонажі</h2>
-      <div class="characters-slider" role="region" aria-roledescription="carousel" aria-label="Слайдер персонажів" data-uk-aria-label="Слайдер персонажів" data-en-aria-label="Characters slider">
-        <button class="slider-btn slider-prev" type="button" aria-label="Попередній персонаж" data-uk-aria-label="Попередній персонаж" data-en-aria-label="Previous character">‹</button>
-        <div class="slider-viewport">
-          <div class="slider-track">
-            <div class="character-slide">
-              <img src="images/hamster/1.png" alt="Hamster Chef — I'm happy to cook for you!">
-            </div>
-            <div class="character-slide">
-              <img src="images/hamster/2.png" alt="Hopper — I can smell you from far away!">
-            </div>
-            <div class="character-slide">
-              <img src="images/hamster/3.png" alt="Bunjamin — Come to my house.">
-            </div>
-            <div class="character-slide">
-              <img src="images/hamster/4.png" alt="Ursula — You shouldn't be here.">
-            </div>
-            <div class="character-slide">
-              <img src="images/hamster/5.png" alt="Hop Pop — ...">
+      <section class="hamster-story reveal" id="story">
+        <h2 data-uk="Сюжет" data-en="Story">Сюжет</h2>
+        <p data-uk="На перший погляд — милий кулінарний симулятор із кумедним хом'ячком у головній ролі, але насправді гра майстерно поєднує приготування страв із психологічним та боді-горором, чорним гумором і тривожними таємницями кухні." data-en="At first glance, it looks like a cute cooking simulator starring a funny hamster, yet it cleverly blends dish preparation with psychological and body horror, dark humor, and unsettling kitchen secrets.">
+          На перший погляд — милий кулінарний симулятор із кумедним хом'ячком у головній ролі, але насправді гра майстерно поєднує приготування страв із психологічним та боді-горором, чорним гумором і тривожними таємницями кухні.
+        </p>
+        <p data-uk="У світі гри навіть назва заграє подвійним змістом: між шеф-кухарем (Chef) і головним босом (Chief), тож готуйтеся до діалогів, де кожна репліка може обернутися несподіваним жартом." data-en="Even the title plays on words between Chef and Chief, setting the tone for dialogues where every line can turn into an unexpected joke.">
+          У світі гри навіть назва заграє подвійним змістом: між шеф-кухарем (Chef) і головним босом (Chief), тож готуйтеся до діалогів, де кожна репліка може обернутися несподіваним жартом.
+        </p>
+        <p class="story-quote" data-uk="- Що ви скажете на це?" data-en="- What do you say to that?">- Що ви скажете на це?</p>
+        <p class="story-quote" data-uk="- Хрум!" data-en="- Crunch!">- Хрум!</p>
+        <p data-uk="Герой влаштовується у незвичний ресторан «Острівний», де серед постійних гостей трапляються колоритні звірі, а в меню опиняються настільки дивні страви, що відвідувачам іноді краще не знати рецепта." data-en="Our hero gets hired at an eccentric restaurant where colorful animal guests drop by and the menu features dishes so bizarre that customers might be better off not knowing the recipe.">
+          Герой влаштовується у незвичний ресторан «Острівний», де серед постійних гостей трапляються колоритні звірі, а в меню опиняються настільки дивні страви, що відвідувачам іноді краще не знати рецепта.
+        </p>
+      </section>
+
+      <section class="kitchen-sim reveal" id="kitchen-sim">
+        <div class="kitchen-sim-header">
+          <div>
+            <span class="section-eyebrow" data-uk="ІНТЕРАКТИВНЕ БІСТРО" data-en="INTERACTIVE BISTRO">ІНТЕРАКТИВНЕ БІСТРО</span>
+            <h2 data-uk="Зробіть замовлення у Шефа-хом'яка" data-en="Order from Hamster Chief">Зробіть замовлення у Шефа-хом'яка</h2>
+          </div>
+          <span class="kitchen-badge" id="kitchen-orders-count" data-uk="Замовлень: 0" data-en="Orders: 0">Замовлень: 0</span>
+        </div>
+        <div class="kitchen-menu-grid">
+          <button class="kitchen-dish-btn" type="button" data-dish="cheese" data-uk="🧀 Сирний суп" data-en="🧀 Cheese Soup">🧀 Сирний суп</button>
+          <button class="kitchen-dish-btn" type="button" data-dish="latte" data-uk="🌰 Горіховий лате" data-en="🌰 Acorn Latte">🌰 Горіховий лате</button>
+          <button class="kitchen-dish-btn" type="button" data-dish="toast" data-uk="🍞 Таємний тост" data-en="🍞 Mystery Toast">🍞 Таємний тост</button>
+        </div>
+        <div class="kitchen-dialogue" id="kitchen-dialogue">
+          <span class="kitchen-speaker">Hamster Chief:</span>
+          <p id="kitchen-reply" data-uk="Оберіть страву вище — подивимось, чи витримає ваш шлунок наші фірмові каламбури!" data-en="Pick a dish above — let's see if your stomach can handle our signature puns!">Оберіть страву вище — подивимось, чи витримає ваш шлунок наші фірмові каламбури!</p>
+        </div>
+      </section>
+
+      <section class="characters-section reveal" id="characters">
+        <div class="characters-header-row">
+          <h2 data-uk="Персонажі" data-en="Characters">Персонажі</h2>
+          <span class="characters-hint" data-uk="Натисніть на персонажа, щоб відкрити досьє" data-en="Click a character to view their bio">Натисніть на персонажа, щоб відкрити досьє</span>
+        </div>
+        <div class="characters-slider" role="region" aria-label="Слайдер персонажів Go! Go! Hamster Chief!" data-uk-aria-label="Слайдер персонажів Go! Go! Hamster Chief!" data-en-aria-label="Go! Go! Hamster Chief! character slider">
+          <div class="slider-viewport">
+            <div class="slider-track">
+              <div class="character-slide" tabindex="0">
+                <img src="images/hamster/1.png" alt="Персонаж 1" data-uk-alt="Персонаж 1" data-en-alt="Character 1">
+                <div class="character-bio">
+                  <strong data-uk="Шеф-хом'як" data-en="Hamster Chief">Шеф-хом'як</strong>
+                  <span data-uk="Головний кухар (чи бос?). Майстер каламбурів і підозрілих рецептів." data-en="Head chef (or chief?). Master of puns and questionable recipes.">Головний кухар (чи бос?). Майстер каламбурів і підозрілих рецептів.</span>
+                </div>
+              </div>
+              <div class="character-slide" tabindex="0">
+                <img src="images/hamster/2.png" alt="Персонаж 2" data-uk-alt="Персонаж 2" data-en-alt="Character 2">
+                <div class="character-bio">
+                  <strong data-uk="Помічник кухні" data-en="Sous-Chef">Помічник кухні</strong>
+                  <span data-uk="Завжди тримає ситуацію під контролем, навіть коли на кухні хаос." data-en="Always keeps things under control, even when the kitchen catches fire.">Завжди тримає ситуацію під контролем, навіть коли на кухні хаос.</span>
+                </div>
+              </div>
+              <div class="character-slide" tabindex="0">
+                <img src="images/hamster/3.png" alt="Персонаж 3" data-uk-alt="Персонаж 3" data-en-alt="Character 3">
+                <div class="character-bio">
+                  <strong data-uk="Постійний гість" data-en="Regular Guest">Постійний гість</strong>
+                  <span data-uk="Заходить у бістро за особливими делікатесами й дивними бесідами." data-en="Drops by the bistro for exotic delicacies and strange conversations.">Заходить у бістро за особливими делікатесами й дивними бесідами.</span>
+                </div>
+              </div>
+              <div class="character-slide" tabindex="0">
+                <img src="images/hamster/4.png" alt="Персонаж 4" data-uk-alt="Персонаж 4" data-en-alt="Character 4">
+                <div class="character-bio">
+                  <strong data-uk="Критик смаку" data-en="Food Critic">Критик смаку</strong>
+                  <span data-uk="Оцінює не лише смак страви, а й кількість жартів на порцію." data-en="Rates not only the dish flavor, but also the pun-per-bite ratio.">Оцінює не лише смак страви, а й кількість жартів на порцію.</span>
+                </div>
+              </div>
+              <div class="character-slide" tabindex="0">
+                <img src="images/hamster/5.png" alt="Персонаж 5" data-uk-alt="Персонаж 5" data-en-alt="Character 5">
+                <div class="character-bio">
+                  <strong data-uk="Таємний відвідувач" data-en="Mystery Patron">Таємний відвідувач</strong>
+                  <span data-uk="Знає, що насправді приховує меню ресторану «Острівний»." data-en="Knows what the bistro's secret menu is really hiding.">Знає, що насправді приховує меню ресторану «Острівний».</span>
+                </div>
+              </div>
             </div>
           </div>
+
+          <div class="slider-controls">
+            <button class="slider-btn prev" type="button" aria-label="Попередній персонаж" data-uk-aria-label="Попередній персонаж" data-en-aria-label="Previous character">&lt;</button>
+            <div class="slider-dots" role="tablist" aria-label="Обрати персонажа" data-uk-aria-label="Обрати персонажа" data-en-aria-label="Choose character"></div>
+            <button class="slider-btn next" type="button" aria-label="Наступний персонаж" data-uk-aria-label="Наступний персонаж" data-en-aria-label="Next character">&gt;</button>
+          </div>
+          <p class="slider-counter">1 / 5</p>
         </div>
-        <button class="slider-btn slider-next" type="button" aria-label="Наступний персонаж" data-uk-aria-label="Наступний персонаж" data-en-aria-label="Next character">›</button>
-      </div>
-      <div class="slider-dots" role="tablist" aria-label="Вибір персонажа" data-uk-aria-label="Вибір персонажа" data-en-aria-label="Select character"></div>
-      <p class="slider-counter" aria-live="polite">1 / 5</p>
+      </section>
+
+      <section class="highlights-section reveal" id="highlights">
+        <h2 data-uk="Чому варто зіграти" data-en="Why It's Worth Playing">Чому варто зіграти</h2>
+        <div class="highlights-grid">
+          <div class="highlight-card">
+            <h3 data-uk="Народжена на геймджемі" data-en="Born in a Game Jam">Народжена на геймджемі</h3>
+            <p data-uk="Спочатку проєкт створили для геймджему у квітні 2023 року, а у серпні 2024-го гра вийшла в допрацьованому вигляді у Steam." data-en="Originally created for a game jam in April 2023, then polished into a full free Steam release in August 2024.">Спочатку проєкт створили для геймджему у квітні 2023 року, а у серпні 2024-го гра вийшла в допрацьованому вигляді у Steam.</p>
+          </div>
+          <div class="highlight-card">
+            <h3 data-uk="Контраст милоти й абсурду" data-en="Cute Meets Absurd">Контраст милоти й абсурду</h3>
+            <p data-uk="Експресивні спрайти персонажів та безневинний стиль чудово контрастують із чорним гумором і кулінарним хаосом." data-en="Expressive character sprites and an innocent art style contrast delightfully with dark humor and culinary chaos.">Експресивні спрайти персонажів та безневинний стиль чудово контрастують із чорним гумором і кулінарним хаосом.</p>
+          </div>
+          <div class="highlight-card">
+            <h3 data-uk="Коротка, але яскрава" data-en="Short & Memorable">Коротка, але яскрава</h3>
+            <p data-uk="Ідеальна безкоштовна пригода на один вечір із купою реплік, які хочеться розібрати на цитати." data-en="An ideal free one-evening adventure packed with quotable dialogue and memorable character reactions.">Ідеальна безкоштовна пригода на один вечір із купою реплік, які хочеться розібрати на цитати.</p>
+          </div>
+        </div>
+      </section>
     </article>
   </main>
-  <footer class="site-footer reveal">
-    <a class="footer-brand" href="index.html">Mirage</a>
-    <div class="support"><span data-uk="Підтримка" data-en="Support">Підтримка</span><a href="mailto:foggymirage@gmail.com">foggymirage@gmail.com</a></div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-title">Mirage</span>
+        <p data-uk="Піксельний портал про ігри з душею" data-en="A pixel portal about games with soul">Піксельний портал про ігри з душею</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html" data-uk="Головна" data-en="Home">Головна</a>
+        <a href="polterguy.html">Polterguy</a>
+        <a href="namelesscat.html">Nameless Cat</a>
+      </div>
+      <div class="footer-meta" data-uk="© 2026 Mirage" data-en="© 2026 Mirage">© 2026 Mirage</div>
+    </div>
   </footer>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Вгору" data-uk-aria-label="Вгору" data-en-aria-label="Back to top">↑</button>
+
+  <script src="js/script.js"></script>
 </body>
+
 </html>

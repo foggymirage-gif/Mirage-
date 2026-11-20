@@ -1,62 +1,310 @@
 <!DOCTYPE html>
 <html lang="uk">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mirage — приховані перлини ігрового світу</title>
+  <title data-uk="Mirage — Інді та ретро ігри" data-en="Mirage — Indie & Retro Games">Mirage — Інді та ретро ігри</title>
+  <link rel="icon" type="image/png" href="images/miragelogo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <script>if (localStorage.getItem("mirage-theme") === "light") document.documentElement.classList.add("light-theme");</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    if (localStorage.getItem("mirage-theme") === "light") {
+      document.documentElement.classList.add("light-theme");
+    }
+  </script>
   <link rel="stylesheet" href="css/style.css">
-  <script src="js/script.js" defer></script>
 </head>
-<body class="home-page" data-page="home" data-title-uk="Mirage — приховані перлини ігрового світу" data-title-en="Mirage — hidden gems of the gaming world">
-  <header class="site-header reveal">
-    <a class="brand" href="index.html"><img src="images/miragelogo.png" alt=""><span>Mirage</span></a>
-    <div class="header-actions">
-      <button class="language-toggle" type="button" aria-label="Switch language to English">English</button>
-      <button class="theme-toggle" type="button" aria-label="Увімкнути світлу тему" title="Увімкнути світлу тему"><img class="theme-icon" src="icons/sun.png" alt=""></button>
+
+<body>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="images/miragelogo.png" alt="Mirage">
+        <span>Mirage</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Навігація" data-uk-aria-label="Навігація" data-en-aria-label="Navigation">
+        <a class="nav-pill" href="#about" data-uk="Про сайт" data-en="About">Про сайт</a>
+        <a class="nav-pill" href="#games" data-uk="Ігри" data-en="Games">Ігри</a>
+      </nav>
+
+      <div class="header-controls">
+        <button class="icon-pill cmd-toggle" type="button" title="Ctrl+K" aria-label="Палітра команд" data-uk-aria-label="Палітра команд" data-en-aria-label="Command palette">⌘K</button>
+        <button class="icon-pill trophy-toggle" type="button" aria-label="Досягнення" data-uk-aria-label="Досягнення" data-en-aria-label="Achievements">🏆 <span class="trophy-count">0/6</span></button>
+        <button class="icon-pill crt-toggle" type="button" aria-pressed="false" aria-label="CRT-режим" data-uk-aria-label="CRT-режим" data-en-aria-label="CRT mode">CRT</button>
+        <button class="icon-pill sfx-toggle" type="button" aria-pressed="false" aria-label="8-біт звуки" data-uk-aria-label="8-біт звуки" data-en-aria-label="8-bit SFX">SFX</button>
+        <button class="language-toggle" type="button" aria-label="Switch language" data-uk-aria-label="Перемкнути мову" data-en-aria-label="Switch language">EN</button>
+        <button class="theme-toggle" type="button" aria-label="Перемкнути тему" data-uk-aria-label="Перемкнути тему" data-en-aria-label="Toggle theme">
+          <img src="icons/sun.png" alt="Світла тема" data-uk-alt="Світла тема" data-en-alt="Light theme">
+        </button>
+      </div>
     </div>
   </header>
 
   <main>
-    <a class="hero-banner reveal" href="#games" aria-label="Перейти до списку ігор" data-uk-aria-label="Перейти до списку ігор" data-en-aria-label="Go to the game list">
-      <h1><span data-uk="Ласкаво" data-en="Welcome">Ласкаво</span><br><span data-uk="просимо до" data-en="to the">просимо до</span><br><span data-uk="сайту Mirage!" data-en="Mirage!">сайту Mirage!</span></h1>
-    </a>
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-banner">
+          <img src="images/hero.png" alt="Mirage — світ інді та ретро ігор" data-uk-alt="Mirage — світ інді та ретро ігор" data-en-alt="Mirage — world of indie and retro games">
+          <div class="hero-overlay">
+            <span class="hero-badge" data-uk="ПІКСЕЛЬНА КОЛЕКЦІЯ" data-en="PIXEL COLLECTION">ПІКСЕЛЬНА КОЛЕКЦІЯ</span>
+            <h1 class="hero-title" data-uk="Приховані перлини ігрового світу" data-en="Hidden Gems of the Gaming World">Приховані перлини ігрового світу</h1>
+            <p class="hero-subtitle" data-uk="Авторські історії, інтерактивні маскоти, саундтреки та атмосфера незвичайних інді й ретро-ігор." data-en="Curated stories, interactive mascots, soundtracks, and the atmosphere of unforgettable indie & retro games.">Авторські історії, інтерактивні маскоти, саундтреки та атмосфера незвичайних інді й ретро-ігор.</p>
+            <div class="hero-actions">
+              <a class="btn-primary" href="#games" data-uk="До каталогу ігор" data-en="Explore Games">До каталогу ігор</a>
+              <button class="btn-secondary random-game-btn" type="button" data-uk="Випадкова гра ✨" data-en="Surprise Me ✨">Випадкова гра ✨</button>
+            </div>
+          </div>
+        </div>
 
-    <section class="about-panel reveal" id="about">
-      <h2 data-uk="Про нас" data-en="About us">Про нас</h2>
-      <p data-uk="Наш проєкт створено для того, щоб відкрити світу приховані перлини ігрової індустрії. Поки популярні тайтли шукають увагу мільйонів, сотні неймовірних ігор із глибоким сюжетом, оригінальним геймплеєм та особливою атмосферою залишаються в тіні. Ми прагнемо це виправити!" data-en="Our project aims to introduce the world to hidden gems in the games industry. While popular titles attract millions, hundreds of remarkable games with deep stories, original gameplay, and a distinct atmosphere remain in the shadows. We want to change that!">Наш проєкт створено для того, щоб відкрити світу приховані перлини ігрової індустрії. Поки популярні тайтли шукають увагу мільйонів, сотні неймовірних ігор із глибоким сюжетом, оригінальним геймплеєм та особливою атмосферою залишаються в тіні. Ми прагнемо це виправити!</p>
-      <p data-uk="Хочете поділитися власною знахідкою? Ми завжди відкриті до співпраці! Якщо ви любите писати про ігри або маєте на прикметі проєкт, про який повинен дізнатися кожен, долучайтеся до нашої команди. Надсилайте свої ідеї й готові статті на пошту: foggymirage@gmail.com" data-en="Found a game worth sharing? We are always open to collaboration! If you enjoy writing about games or know a project more people should discover, join our team. Send your ideas and finished articles to foggymirage@gmail.com">Хочете поділитися власною знахідкою? Ми завжди відкриті до співпраці! Якщо ви любите писати про ігри або маєте на прикметі проєкт, про який повинен дізнатися кожен, долучайтеся до нашої команди. Надсилайте свої ідеї й готові статті на пошту: foggymirage@gmail.com</p>
+        <div class="hero-stats reveal">
+          <div class="stat-chip">
+            <span class="stat-value">03</span>
+            <span class="stat-label" data-uk="Унікальні гри" data-en="Curated Games">Унікальні гри</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-value">05</span>
+            <span class="stat-label" data-uk="Треків OST" data-en="OST Tracks">Треків OST</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-value">2x</span>
+            <span class="stat-label" data-uk="Теми й мови" data-en="Themes & Langs">Теми й мови</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-value">100%</span>
+            <span class="stat-label" data-uk="Інтерактив" data-en="Interactive">Інтерактив</span>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section class="games-section reveal" id="games">
-      <h2 class="section-title" data-uk="Список ігор" data-en="Games">Список ігор</h2>
+    <div class="retro-marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>1993 • SEGA GENESIS</span>
+        <span>★</span>
+        <span>COZY BISTRO PUNS</span>
+        <span>★</span>
+        <span>PIXEL PLATFORMER</span>
+        <span>★</span>
+        <span>400+ HAUNTABLE OBJECTS</span>
+        <span>★</span>
+        <span>ORIGINAL SOUNDTRACK</span>
+        <span>★</span>
+        <span>INTERACTIVE MASCOTS</span>
+        <span>★</span>
+        <span>1993 • SEGA GENESIS</span>
+        <span>★</span>
+        <span>COZY BISTRO PUNS</span>
+        <span>★</span>
+        <span>PIXEL PLATFORMER</span>
+        <span>★</span>
+        <span>400+ HAUNTABLE OBJECTS</span>
+        <span>★</span>
+        <span>ORIGINAL SOUNDTRACK</span>
+        <span>★</span>
+        <span>INTERACTIVE MASCOTS</span>
+        <span>★</span>
+      </div>
+    </div>
+
+    <section class="container about-section reveal" id="about">
+      <div class="about-panel">
+        <div class="about-main">
+          <span class="section-eyebrow" data-uk="ПРО ПРОЄКТ" data-en="ABOUT PROJECT">ПРО ПРОЄКТ</span>
+          <h2 data-uk="Що таке Mirage?" data-en="What is Mirage?">Що таке Mirage?</h2>
+          <p data-uk="Mirage — це затишна цифрова вітрина, присвячена незвичайним інді та ретро-іграм, які легко пропустити серед гучних релізів, але неможливо забути після знайомства." data-en="Mirage is a cozy digital showcase dedicated to unusual indie and retro games that are easy to miss among blockbuster releases, yet impossible to forget once discovered.">
+            Mirage — це затишна цифрова вітрина, присвячена незвичайним інді та ретро-іграм, які легко пропустити серед гучних релізів, але неможливо забути після знайомства.
+          </p>
+        </div>
+        <div class="about-features">
+          <div class="feature-card">
+            <span class="feature-icon" aria-hidden="true">🎮</span>
+            <h3 data-uk="Живі огляди" data-en="Living Reviews">Живі огляди</h3>
+            <p data-uk="Сюжет, механіки та цікаві факти без зайвої води." data-en="Story, mechanics, and curated trivia without filler.">Сюжет, механіки та цікаві факти без зайвої води.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-icon" aria-hidden="true">🎵</span>
+            <h3 data-uk="Вбудований OST" data-en="Built-in OST">Вбудований OST</h3>
+            <p data-uk="Слухайте музику просто зі скріншотів і взаємодійте з героями." data-en="Listen to tracks directly from screenshots and play with mascots.">Слухайте музику просто зі скріншотів і взаємодійте з героями.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-icon" aria-hidden="true">🌗</span>
+            <h3 data-uk="День і ніч" data-en="Day & Night">День і ніч</h3>
+            <p data-uk="Дві продумані теми та миттєве перемикання UK / EN." data-en="Two crafted themes and instant UK / EN switching.">Дві продумані теми та миттєве перемикання UK / EN.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container games-section reveal" id="games">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow" data-uk="КАТАЛОГ" data-en="CATALOG">КАТАЛОГ</span>
+          <h2 class="section-title" data-uk="Обрані ігри" data-en="Featured Games">Обрані ігри</h2>
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="Фільтр жанрів" data-uk-aria-label="Фільтр жанрів" data-en-aria-label="Genre filter">
+          <button class="filter-btn is-active" type="button" data-filter="all" data-uk="Усі" data-en="All">Усі</button>
+          <button class="filter-btn" type="button" data-filter="cooking-horror" data-uk="Кулінарний горор" data-en="Cooking Horror">Кулінарний горор</button>
+          <button class="filter-btn" type="button" data-filter="retro" data-uk="Ретро-екшн" data-en="Retro Action">Ретро-екшн</button>
+          <button class="filter-btn" type="button" data-filter="platformer" data-uk="Платформер" data-en="Platformer">Платформер</button>
+        </div>
+      </div>
+
       <div class="game-grid">
-        <a class="game-card" href="hamster.html">
-          <img src="images/gghc.png" alt="Хом'як і жабка з Go! Go! Hamster Chief!" data-uk-alt="Хом'як і жабка з Go! Go! Hamster Chief!" data-en-alt="Hamster and frog from Go! Go! Hamster Chief!">
-          <span>Go! Go! Hamster Chief!</span>
-        </a>
-        <a class="game-card" href="polterguy.html">
-          <img src="images/polterguy.png" alt="Обкладинка Haunting Starring Polterguy" data-uk-alt="Обкладинка Haunting Starring Polterguy" data-en-alt="Haunting Starring Polterguy cover">
-          <span>Haunting Starring Polterguy</span>
-        </a>
-        <a class="game-card" href="namelesscat.html">
-          <img src="images/cat.jpg" alt="Обкладинка Nameless Cat" data-uk-alt="Обкладинка Nameless Cat" data-en-alt="Nameless Cat cover">
-          <span>Nameless Cat</span>
-        </a>
+        <article class="game-card" data-genre="cooking-horror" data-href="hamster.html">
+          <div class="game-card-inner">
+            <div class="game-card-face game-card-front">
+              <a class="game-card-link" href="hamster.html" aria-label="Go! Go! Hamster Chief!"></a>
+              <div class="game-card-media">
+                <img src="images/gghc.png" alt="Go! Go! Hamster Chief!">
+                <span class="game-badge">2023–2024 • PC</span>
+                <button class="card-flip-btn" type="button" data-uk="↻ Інфо" data-en="↻ Info">↻ Інфо</button>
+              </div>
+              <div class="game-card-body">
+                <span class="game-genre-tag" data-uk="Кулінарний симулятор / Горор" data-en="Cooking Simulator / Horror">Кулінарний симулятор / Горор</span>
+                <span class="game-name">Go! Go! Hamster Chief!</span>
+                <p class="game-excerpt" data-uk="На перший погляд милий кулінарний симулятор із хом'яком, що ховає за собою моторошний горор." data-en="A seemingly cute hamster cooking simulator hiding a disturbing horror twist beneath the kitchen.">На перший погляд милий кулінарний симулятор із хом'яком, що ховає за собою моторошний горор.</p>
+                <span class="game-cta" data-uk="Відкрити огляд →" data-en="Read review →">Відкрити огляд →</span>
+              </div>
+            </div>
+            <div class="game-card-face game-card-back">
+              <div class="card-back-top">
+                <span class="game-genre-tag">Loafsoft • PC</span>
+                <button class="card-flip-btn" type="button" data-uk="← Назад" data-en="← Back">← Назад</button>
+              </div>
+              <h3 class="game-name">Go! Go! Hamster Chief!</h3>
+              <ul class="card-specs">
+                <li><span data-uk="Горор-твіст" data-en="Horror Twist">Горор-твіст</span><span class="spec-dots">★★★★★</span></li>
+                <li><span data-uk="Кулінарія" data-en="Cooking">Кулінарія</span><span class="spec-dots">★★★★☆</span></li>
+                <li><span data-uk="Секрети" data-en="Secrets">Секрети</span><span class="spec-dots">★★★★★</span></li>
+              </ul>
+              <p class="card-back-tip" data-uk="Фішка: симулятор приготування страв із темною таємницею та 5 персонажами." data-en="Highlight: cooking simulator with a dark secret & 5 character bios.">Фішка: симулятор приготування страв із темною таємницею та 5 персонажами.</p>
+              <a class="btn-primary card-back-cta" href="hamster.html" data-uk="Перейти до гри →" data-en="Open Spotlight →">Перейти до гри →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card" data-genre="retro" data-href="polterguy.html">
+          <div class="game-card-inner">
+            <div class="game-card-face game-card-front">
+              <a class="game-card-link" href="polterguy.html" aria-label="Haunting Starring Polterguy"></a>
+              <div class="game-card-media">
+                <img src="images/polterguy.png" alt="Haunting Starring Polterguy">
+                <span class="game-badge">1993 • Sega Genesis</span>
+                <button class="card-flip-btn" type="button" data-uk="↻ Інфо" data-en="↻ Info">↻ Інфо</button>
+              </div>
+              <div class="game-card-body">
+                <span class="game-genre-tag" data-uk="Ретро-екшн / Комедійний горор" data-en="Retro Action / Comedy Horror">Ретро-екшн / Комедійний горор</span>
+                <span class="game-name">Haunting Starring Polterguy</span>
+                <p class="game-excerpt" data-uk="Станьте примарою-бешкетником і виженіть жадібну родину Сардіні з маєтку." data-en="Play as a mischievous ghost and scare the greedy Sardini family out of their mansion.">Станьте примарою-бешкетником і виженіть жадібну родину Сардіні з маєтку.</p>
+                <span class="game-cta" data-uk="Відкрити огляд →" data-en="Read review →">Відкрити огляд →</span>
+              </div>
+            </div>
+            <div class="game-card-face game-card-back">
+              <div class="card-back-top">
+                <span class="game-genre-tag">EA • 16-Bit</span>
+                <button class="card-flip-btn" type="button" data-uk="← Назад" data-en="← Back">← Назад</button>
+              </div>
+              <h3 class="game-name">Haunting Starring Polterguy</h3>
+              <ul class="card-specs">
+                <li><span data-uk="Хаос" data-en="Chaos">Хаос</span><span class="spec-dots">★★★★★</span></li>
+                <li><span data-uk="Ностальгія" data-en="Retro Vibe">Ностальгія</span><span class="spec-dots">★★★★★</span></li>
+                <li><span data-uk="Пастки" data-en="Traps">Пастки</span><span class="spec-dots">★★★★★</span></li>
+              </ul>
+              <p class="card-back-tip" data-uk="Фішка: невловимий привид та симулятор ектоплазми." data-en="Highlight: dodging ghost mascot & ectoplasm haunt simulator.">Фішка: невловимий привид та симулятор ектоплазми.</p>
+              <a class="btn-primary card-back-cta" href="polterguy.html" data-uk="Перейти до гри →" data-en="Open Spotlight →">Перейти до гри →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card" data-genre="platformer" data-href="namelesscat.html">
+          <div class="game-card-inner">
+            <div class="game-card-face game-card-front">
+              <a class="game-card-link" href="namelesscat.html" aria-label="Nameless Cat"></a>
+              <div class="game-card-media">
+                <img src="images/cat.jpg" alt="Nameless Cat">
+                <span class="game-badge">2020 • Mobile</span>
+                <button class="card-flip-btn" type="button" data-uk="↻ Інфо" data-en="↻ Info">↻ Інфо</button>
+              </div>
+              <div class="game-card-body">
+                <span class="game-genre-tag" data-uk="Піксельний платформер" data-en="Pixel Platformer">Піксельний платформер</span>
+                <span class="game-name">Nameless Cat</span>
+                <p class="game-excerpt" data-uk="Атмосферна подорож безіменного котика світом спогадів, тіней та ніжної музики." data-en="An atmospheric journey of a nameless cat through memories, shadows, and gentle music.">Атмосферна подорож безіменного котика світом спогадів, тіней та ніжної музики.</p>
+                <span class="game-cta" data-uk="Відкрити огляд →" data-en="Read review →">Відкрити огляд →</span>
+              </div>
+            </div>
+            <div class="game-card-face game-card-back">
+              <div class="card-back-top">
+                <span class="game-genre-tag">Kotoba Games • OST</span>
+                <button class="card-flip-btn" type="button" data-uk="← Назад" data-en="← Back">← Назад</button>
+              </div>
+              <h3 class="game-name">Nameless Cat</h3>
+              <ul class="card-specs">
+                <li><span data-uk="Атмосфера" data-en="Atmosphere">Атмосфера</span><span class="spec-dots">★★★★★</span></li>
+                <li><span data-uk="Складність" data-en="Difficulty">Складність</span><span class="spec-dots">★★★★☆</span></li>
+                <li><span data-uk="Музика" data-en="Soundtrack">Музика</span><span class="spec-dots">★★★★★</span></li>
+              </ul>
+              <p class="card-back-tip" data-uk="Фішка: 5 треків OST, інтерактивний кіт та осколки пам'яті." data-en="Highlight: 5 OST tracks, interactive cat & memory orbs.">Фішка: 5 треків OST, інтерактивний кіт та осколки пам'яті.</p>
+              <a class="btn-primary card-back-cta" href="namelesscat.html" data-uk="Перейти до гри →" data-en="Open Spotlight →">Перейти до гри →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="container vibe-quiz-section reveal" id="vibe-quiz">
+      <div class="vibe-quiz-panel">
+        <div class="vibe-quiz-head">
+          <div>
+            <span class="section-eyebrow" data-uk="ІНТЕРАКТИВНИЙ ПІДБІР" data-en="VIBE MATCHER">ІНТЕРАКТИВНИЙ ПІДБІР</span>
+            <h2 data-uk="Яка гра підійде під твій настрій?" data-en="Which Game Matches Your Mood?">Яка гра підійде під твій настрій?</h2>
+          </div>
+          <span class="vibe-step-badge" id="vibe-step-badge">1 / 3</span>
+        </div>
+
+        <div class="vibe-quiz-body" id="vibe-quiz-body">
+          <p class="vibe-question" id="vibe-question"></p>
+          <div class="vibe-options" id="vibe-options"></div>
+        </div>
+
+        <div class="vibe-result" id="vibe-result" hidden>
+          <div class="vibe-result-copy">
+            <span class="section-eyebrow" data-uk="ТВІЙ ІДЕАЛЬНИЙ ЗБІГ" data-en="YOUR PERFECT MATCH">ТВІЙ ІДЕАЛЬНИЙ ЗБІГ</span>
+            <h3 id="vibe-result-title"></h3>
+            <p id="vibe-result-desc"></p>
+            <div class="vibe-result-actions">
+              <a class="btn-primary" id="vibe-result-link" href="hamster.html" data-uk="Відкрити гру →" data-en="Explore Game →">Відкрити гру →</a>
+              <button class="btn-secondary" id="vibe-retry-btn" type="button" data-uk="Пройти ще раз" data-en="Try Again">Пройти ще раз</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer reveal">
-    <a class="footer-brand" href="index.html">Mirage</a>
-    <div class="support">
-      <span data-uk="Підтримка" data-en="Support">Підтримка</span>
-      <a href="mailto:foggymirage@gmail.com">foggymirage@gmail.com</a>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-title">Mirage</span>
+        <p data-uk="Піксельний портал про ігри з душею" data-en="A pixel portal about games with soul">Піксельний портал про ігри з душею</p>
+      </div>
+      <div class="footer-links">
+        <a href="hamster.html">Hamster Chief!</a>
+        <a href="polterguy.html">Polterguy</a>
+        <a href="namelesscat.html">Nameless Cat</a>
+      </div>
+      <div class="footer-meta" data-uk="© 2026 Mirage • Теми & UK/EN" data-en="© 2026 Mirage • Dual Theme & UK/EN">© 2026 Mirage • Теми & UK/EN</div>
     </div>
   </footer>
-</body>
-</html>
 
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Вгору" data-uk-aria-label="Вгору" data-en-aria-label="Back to top">↑</button>
+
+  <script src="js/script.js"></script>
+</body>
+
+</html>

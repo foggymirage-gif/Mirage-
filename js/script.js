@@ -1,599 +1,1449 @@
-const themeStorageKey = "mirage-theme";
-const themeRoot = document.documentElement;
 const themeButton = document.querySelector(".theme-toggle");
-const themeIcon = themeButton ? themeButton.querySelector("img") : null;
+const themeIcon = themeButton?.querySelector("img");
+const themeRoot = document.documentElement;
+const languageButton = document.querySelector(".language-toggle");
+const THEME_KEY = "mirage-theme";
+const LANGUAGE_KEY = "mirage-language";
+const VOLUME_KEY = "mirage-music-volume";
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FINE_POINTER = window.matchMedia("(pointer: fine)").matches;
 
-function setTheme(isLightTheme) {
-  themeRoot.classList.toggle("light-theme", isLightTheme);
-  document.body.classList.toggle("light-theme", isLightTheme);
+const TRANSLATIONS = {
+  uk: {
+    themeAltLight: "Світла тема",
+    themeAltDark: "Темна тема",
+    themeLabelLight: "Увімкнути світлу тему",
+    themeLabelDark: "Увімкнути темну тему",
+    spoilerTitle: "Увага: спойлери!",
+    spoilerText: "На цій сторінці є сюжетні деталі та секрети гри. Продовжити перегляд?",
+    spoilerConfirm: "Так, показати огляд",
+    spoilerBack: "Повернутися назад",
+    playLabel: "Увімкнути музику",
+    pauseLabel: "Поставити на паузу",
+    progressLabel: "Позиція відтворення",
+    muteLabel: "Вимкнути звук",
+    unmuteLabel: "Увімкнути звук",
+    volumeLabel: "Гучність"
+  },
+  en: {
+    themeAltLight: "Light theme",
+    themeAltDark: "Dark theme",
+    themeLabelLight: "Switch to light theme",
+    themeLabelDark: "Switch to dark theme",
+    spoilerTitle: "Warning: spoilers!",
+    spoilerText: "This page contains story details and game secrets. Do you want to continue?",
+    spoilerConfirm: "Yes, show review",
+    spoilerBack: "Go back",
+    playLabel: "Play music",
+    pauseLabel: "Pause music",
+    progressLabel: "Playback position",
+    muteLabel: "Mute",
+    unmuteLabel: "Unmute",
+    volumeLabel: "Volume"
+  }
+};
+
+function getLanguage() {
+  return localStorage.getItem(LANGUAGE_KEY) === "en" ? "en" : "uk";
 }
 
-function updateThemeButton() {
-  if (!themeButton || !themeIcon) {
-    return;
-  }
-
-  const isLightTheme = themeRoot.classList.contains("light-theme");
-  const language = themeRoot.lang;
-  const label = language === "en"
-    ? (isLightTheme ? "Switch to dark theme" : "Switch to light theme")
-    : (isLightTheme ? "Увімкнути темну тему" : "Увімкнути світлу тему");
-  const nextIcon = isLightTheme ? "icons/moon.png" : "icons/sun.png";
-
-  if (themeIcon.getAttribute("src") !== nextIcon) {
-    themeIcon.setAttribute("src", nextIcon);
-  }
-  themeButton.setAttribute("aria-label", label);
-  themeButton.setAttribute("aria-pressed", String(isLightTheme));
-  themeButton.title = label;
+function getCopy() {
+  return TRANSLATIONS[getLanguage()];
 }
 
 function preloadAlternateThemeAssets() {
-  const isLightTheme = themeRoot.classList.contains("light-theme");
-  const assets = [isLightTheme ? "icons/sun.png" : "icons/moon.png"];
+  const isLight = themeRoot.classList.contains("light-theme");
+  const assets = [isLight ? "icons/sun.png" : "icons/moon.png"];
   const page = document.body.dataset.page;
 
   if (page === "hamster") {
-    assets.push(isLightTheme ? "images/lowpolynight.jpg" : "images/lowpolyday.jpg");
+    assets.push(isLight ? "images/hamster/bgnight.png" : "images/hamster/bgday.png");
   } else if (page === "polterguy") {
-    assets.push(isLightTheme ? "images/pixelnight.jpg" : "images/pixelday.png");
+    assets.push(isLight ? "images/pixelnight.jpg" : "images/pixelday.png");
+  } else if (page === "namelesscat") {
+    assets.push(isLight ? "images/namelesscat/dark.webp" : "images/namelesscat/lite.jpg");
   }
 
-  assets.forEach(function (src) {
+  assets.forEach((src) => {
     const img = new Image();
     img.src = src;
   });
 }
 
-setTheme(localStorage.getItem(themeStorageKey) === "light");
-updateThemeButton();
-preloadAlternateThemeAssets();
-
-if (themeButton) {
-  themeButton.addEventListener("click", function () {
-    const nextIsLight = !themeRoot.classList.contains("light-theme");
-    setTheme(nextIsLight);
-    localStorage.setItem(themeStorageKey, nextIsLight ? "light" : "dark");
-    updateThemeButton();
-  });
+function updateThemeButton(isLight) {
+  if (!themeButton || !themeIcon) return;
+  const copy = getCopy();
+  themeIcon.src = isLight ? "icons/moon.png" : "icons/sun.png";
+  themeIcon.alt = isLight ? copy.themeAltDark : copy.themeAltLight;
+  themeButton.setAttribute("aria-label", isLight ? copy.themeLabelDark : copy.themeLabelLight);
 }
 
-window.addEventListener("storage", function (event) {
-  if (event.key === themeStorageKey) {
-    setTheme(event.newValue === "light");
-    updateThemeButton();
+function applyTheme(theme) {
+  const isLight = theme === "light";
+  themeRoot.classList.toggle("light-theme", isLight);
+  document.body.classList.toggle("light-theme", isLight);
+  updateThemeButton(isLight);
+  preloadAlternateThemeAssets();
+}
+
+function applyLanguage(language) {
+  const isEnglish = language === "en";
+  document.documentElement.lang = isEnglish ? "en" : "uk";
+
+  document.querySelectorAll("[data-uk][data-en]").forEach((el) => {
+    el.textContent = el.dataset[language];
+  });
+
+  document.querySelectorAll("[data-uk-alt][data-en-alt]").forEach((el) => {
+    el.alt = el.dataset[`${language}Alt`];
+  });
+
+  document.querySelectorAll("[data-uk-aria-label][data-en-aria-label]").forEach((el) => {
+    el.setAttribute("aria-label", el.dataset[`${language}AriaLabel`]);
+  });
+
+  const titleEl = document.querySelector("title[data-uk][data-en]");
+  if (titleEl) {
+    document.title = titleEl.dataset[language];
   }
+
+  if (languageButton) {
+    languageButton.textContent = isEnglish ? "UK" : "EN";
+  }
+
+  updateThemeButton(themeRoot.classList.contains("light-theme"));
+}
+
+applyTheme(localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark");
+applyLanguage(getLanguage());
+
+themeButton?.addEventListener("click", () => {
+  const next = themeRoot.classList.contains("light-theme") ? "dark" : "light";
+  localStorage.setItem(THEME_KEY, next);
+  applyTheme(next);
+  document.dispatchEvent(new CustomEvent("mirage:achievement", { detail: { id: "theme" } }));
 });
 
-const itemsToReveal = document.querySelectorAll(".reveal, [data-aos]");
+languageButton?.addEventListener("click", () => {
+  const next = getLanguage() === "uk" ? "en" : "uk";
+  localStorage.setItem(LANGUAGE_KEY, next);
+  applyLanguage(next);
+  document.dispatchEvent(new CustomEvent("mirage:languagechange", { detail: { language: next } }));
+  document.dispatchEvent(new CustomEvent("mirage:achievement", { detail: { id: "lang" } }));
+});
 
-function showAnimatedElement(element) {
-  if (element.classList.contains("reveal")) {
-    element.classList.add("is-visible");
-  }
-  if (element.hasAttribute("data-aos")) {
-    element.classList.add("aos-animate");
+// 1. Floating Ambient Pixel Particles Canvas
+if (!REDUCED_MOTION) {
+  const canvas = document.createElement("canvas");
+  canvas.className = "mirage-particles";
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.prepend(canvas);
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    let width = 0;
+    let height = 0;
+    let mouseX = 0.5;
+    let mouseY = 0.5;
+    const count = window.innerWidth < 720 ? 22 : 42;
+    const particles = Array.from({ length: count }, (_, idx) => ({
+      x: Math.random(),
+      y: Math.random(),
+      size: 2 + (idx % 4) * 1.4,
+      speedY: -0.00018 - Math.random() * 0.00035,
+      speedX: (Math.random() - 0.5) * 0.0002,
+      phase: Math.random() * Math.PI * 2,
+      accent: idx % 3 === 0
+    }));
+
+    const resize = () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener("resize", resize, { passive: true });
+
+    if (FINE_POINTER) {
+      window.addEventListener("mousemove", (e) => {
+        mouseX = e.clientX / Math.max(1, width);
+        mouseY = e.clientY / Math.max(1, height);
+      }, { passive: true });
+    }
+
+    const tick = (now) => {
+      ctx.clearRect(0, 0, width, height);
+      const isLight = themeRoot.classList.contains("light-theme");
+
+      particles.forEach((p) => {
+        p.y += p.speedY;
+        p.x += p.speedX + Math.sin(now * 0.001 + p.phase) * 0.0001;
+        if (p.y < -0.05) p.y = 1.05;
+        if (p.x < -0.05) p.x = 1.05;
+        if (p.x > 1.05) p.x = -0.05;
+
+        const px = p.x * width + (mouseX - 0.5) * (p.size * 6);
+        const py = p.y * height + (mouseY - 0.5) * (p.size * 6);
+        const alpha = 0.16 + 0.18 * (0.5 + 0.5 * Math.sin(now * 0.002 + p.phase));
+
+        ctx.fillStyle = p.accent
+          ? `rgba(255, 99, 99, ${alpha})`
+          : isLight
+            ? `rgba(110, 132, 56, ${alpha})`
+            : `rgba(216, 212, 165, ${alpha})`;
+
+        ctx.fillRect(Math.round(px), Math.round(py), p.size, p.size);
+      });
+
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   }
 }
 
-const revealObserver = new IntersectionObserver(function (items) {
-  items.forEach(function (item) {
-    if (item.isIntersecting) {
-      showAnimatedElement(item.target);
-      revealObserver.unobserve(item.target);
+// 2. Smooth Cursor Aura + Click Pixel Sparks
+if (!REDUCED_MOTION && FINE_POINTER) {
+  const aura = document.createElement("div");
+  aura.className = "cursor-aura";
+  aura.setAttribute("aria-hidden", "true");
+  document.body.appendChild(aura);
+
+  let targetX = -100;
+  let targetY = -100;
+  let currentX = -100;
+  let currentY = -100;
+
+  window.addEventListener("mousemove", (e) => {
+    targetX = e.clientX;
+    targetY = e.clientY;
+    aura.classList.add("is-active");
+
+    const hoveringInteractive = Boolean(
+      e.target.closest("a, button, .music-screenshot, .ghost-mascot, .game-card")
+    );
+    aura.classList.toggle("is-hovering", hoveringInteractive);
+  }, { passive: true });
+
+  document.addEventListener("mouseleave", () => {
+    aura.classList.remove("is-active");
+  });
+
+  const renderAura = () => {
+    currentX += (targetX - currentX) * 0.2;
+    currentY += (targetY - currentY) * 0.2;
+    aura.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
+    requestAnimationFrame(renderAura);
+  };
+  requestAnimationFrame(renderAura);
+
+  // Pixel burst on interactive clicks
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("a, button, .cat-character, .ghost-mascot, .music-screenshot")) return;
+    const colors = ["#ff6363", "#d8d4a5", "#ffffff", "#93a759"];
+    for (let i = 0; i < 8; i += 1) {
+      const spark = document.createElement("span");
+      spark.className = "click-spark";
+      spark.style.left = `${e.clientX}px`;
+      spark.style.top = `${e.clientY}px`;
+      spark.style.background = colors[i % colors.length];
+      document.body.appendChild(spark);
+
+      const angle = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.4;
+      const dist = 24 + Math.random() * 28;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist;
+
+      spark.animate(
+        [
+          { transform: "translate(-50%, -50%) scale(1) rotate(0deg)", opacity: 1 },
+          { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.2) rotate(180deg)`, opacity: 0 }
+        ],
+        { duration: 480, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      ).onfinish = () => spark.remove();
     }
   });
-}, {
-  threshold: 0.12,
-  rootMargin: "0px 0px -40px 0px"
-});
+}
 
-itemsToReveal.forEach(function (item) {
-  const delay = item.dataset.aosDelay;
-  if (delay) {
-    item.style.transitionDelay = delay + "ms";
+// 3. Magnetic Buttons
+if (!REDUCED_MOTION && FINE_POINTER) {
+  document.querySelectorAll(".btn-primary, .btn-secondary, .theme-toggle, .language-toggle, .back-to-top").forEach((btn) => {
+    btn.addEventListener("mousemove", (e) => {
+      const rect = btn.getBoundingClientRect();
+      const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 8;
+      const dy = ((e.clientY - rect.top) / rect.height - 0.5) * 8;
+      btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${(dy - 2).toFixed(1)}px, 0)`;
+    });
+    btn.addEventListener("mouseleave", () => {
+      btn.style.transform = "";
+    });
+  });
+}
+
+// 4. Hero 3D Parallax
+const heroBanner = document.querySelector(".hero-banner");
+if (heroBanner && !REDUCED_MOTION && FINE_POINTER) {
+  heroBanner.addEventListener("mousemove", (e) => {
+    const rect = heroBanner.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    heroBanner.style.setProperty("--hero-rx", `${(-ny * 5).toFixed(2)}deg`);
+    heroBanner.style.setProperty("--hero-ry", `${(nx * 6).toFixed(2)}deg`);
+    heroBanner.style.setProperty("--hero-px", `${(-nx * 16).toFixed(1)}px`);
+    heroBanner.style.setProperty("--hero-py", `${(-ny * 12).toFixed(1)}px`);
+  });
+
+  heroBanner.addEventListener("mouseleave", () => {
+    heroBanner.style.setProperty("--hero-rx", "0deg");
+    heroBanner.style.setProperty("--hero-ry", "0deg");
+    heroBanner.style.setProperty("--hero-px", "0px");
+    heroBanner.style.setProperty("--hero-py", "0px");
+  });
+}
+
+// 5. Scroll progress bar & back-to-top button
+const scrollProgress = document.getElementById("scroll-progress");
+const backToTopButton = document.getElementById("back-to-top");
+
+function updateScrollUI() {
+  const doc = document.documentElement;
+  const maxScroll = doc.scrollHeight - window.innerHeight;
+  const progress = maxScroll > 0 ? Math.min(100, (window.scrollY / maxScroll) * 100) : 0;
+
+  if (scrollProgress) {
+    scrollProgress.style.width = `${progress}%`;
   }
 
-  if (item.getBoundingClientRect().bottom < 0) {
-    showAnimatedElement(item);
-    return;
+  if (backToTopButton) {
+    backToTopButton.classList.toggle("is-visible", window.scrollY > 340);
   }
+}
 
-  revealObserver.observe(item);
+window.addEventListener("scroll", updateScrollUI, { passive: true });
+updateScrollUI();
+
+backToTopButton?.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-const spoilerWarning = document.querySelector(".spoiler-warning");
+// 6. Staggered 3D Scroll Reveal (also auto-applies to cards & rows)
+document.querySelectorAll(".stat-chip, .feature-card, .highlight-card, .game-card").forEach((el, idx) => {
+  el.classList.add("reveal");
+  el.style.setProperty("--stagger-i", String(idx % 4));
+});
 
-if (spoilerWarning) {
+document.querySelectorAll(".meta-card").forEach((el, idx) => {
+  el.style.setProperty("--stagger-i", String(idx));
+});
+
+document.querySelectorAll(".cat-content-row, .gameplay-row").forEach((row, idx) => {
+  row.classList.add("reveal", idx % 2 === 0 ? "reveal-left" : "reveal-right");
+});
+
+const revealItems = document.querySelectorAll(".reveal");
+if ("IntersectionObserver" in window && revealItems.length) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.1, rootMargin: "0px 0px -24px 0px" }
+  );
+  revealItems.forEach((el) => observer.observe(el));
+} else {
+  revealItems.forEach((el) => el.classList.add("is-visible"));
+}
+
+// 7. Home page: Genre Filter, Random Game Picker & Deep 3D Card Tilt
+const filterButtons = document.querySelectorAll(".filter-btn");
+const gameCards = document.querySelectorAll(".game-card");
+
+if (filterButtons.length && gameCards.length) {
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const filter = btn.dataset.filter;
+      filterButtons.forEach((b) => b.classList.remove("is-active"));
+      btn.classList.add("is-active");
+
+      gameCards.forEach((card) => {
+        const matches = filter === "all" || card.dataset.genre === filter;
+        card.classList.toggle("is-hidden", !matches);
+        if (matches) {
+          card.classList.remove("is-filter-enter");
+          void card.offsetWidth;
+          card.classList.add("is-filter-enter");
+          card.classList.add("is-visible");
+        }
+      });
+    });
+  });
+}
+
+const randomGameBtn = document.querySelector(".random-game-btn");
+if (randomGameBtn && gameCards.length) {
+  randomGameBtn.addEventListener("click", () => {
+    const visibleCards = Array.from(gameCards).filter((c) => !c.classList.contains("is-hidden"));
+    const pool = visibleCards.length ? visibleCards : Array.from(gameCards);
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (!pick) return;
+
+    pick.classList.add("is-spotlight", "is-visible");
+    pick.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => {
+      window.location.href = pick.getAttribute("href");
+    }, 560);
+  });
+}
+
+if (FINE_POINTER && !REDUCED_MOTION) {
+  gameCards.forEach((card) => {
+    card.addEventListener("mousemove", (event) => {
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+      const rx = ((0.5 - y) * 11).toFixed(2);
+      const ry = ((x - 0.5) * 11).toFixed(2);
+      card.style.setProperty("--rx", `${rx}deg`);
+      card.style.setProperty("--ry", `${ry}deg`);
+      card.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+    });
+
+    card.addEventListener("mouseleave", () => {
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+    });
+  });
+}
+
+// 8. Spoiler Overlay on game pages
+const spoilerSection = document.querySelector(".spoiler-warning");
+if (spoilerSection) {
+  const copy = getCopy();
   const overlay = document.createElement("div");
   overlay.className = "spoiler-overlay";
-
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
   overlay.innerHTML = `
     <div class="spoiler-dialog">
-      <h2 data-uk="Увага!!!" data-en="Warning!!!">Увага!!!</h2>
-      <p data-uk="Сторінка містить спойлери до гри. Продовжити читання?" data-en="This page contains spoilers. Continue reading?">Сторінка містить спойлери до гри. Продовжити читання?</p>
+      <h2>${copy.spoilerTitle}</h2>
+      <p>${copy.spoilerText}</p>
       <div class="spoiler-actions">
-        <button class="continue-reading" type="button" data-uk="Продовжити" data-en="Continue">Продовжити</button>
-        <button class="return-home" type="button" data-uk="Повернутися" data-en="Go back">Повернутися</button>
+        <button type="button" class="spoiler-confirm">${copy.spoilerConfirm}</button>
+        <button type="button" class="spoiler-back">${copy.spoilerBack}</button>
       </div>
     </div>
   `;
 
   document.body.appendChild(overlay);
+  const confirmBtn = overlay.querySelector(".spoiler-confirm");
+  const backBtn = overlay.querySelector(".spoiler-back");
 
-  const continueButton = document.querySelector(".continue-reading");
-  const returnButton = document.querySelector(".return-home");
-
-  continueButton.addEventListener("click", function () {
+  const closeOverlay = () => {
     overlay.classList.add("overlay-leave");
-    setTimeout(function () {
-      overlay.remove();
-    }, 300);
-  });
+    setTimeout(() => overlay.remove(), 280);
+  };
 
-  returnButton.addEventListener("click", function () {
+  confirmBtn?.addEventListener("click", closeOverlay);
+  backBtn?.addEventListener("click", () => {
     window.location.href = "index.html";
   });
-}
 
-const languageButton = document.querySelector(".language-toggle");
-const translatableElements = document.querySelectorAll("[data-uk][data-en]");
-
-function applyLanguage(language) {
-  document.documentElement.lang = language;
-  updateThemeButton();
-
-  translatableElements.forEach(function (element) {
-    element.textContent = element.dataset[language];
-  });
-
-  document.querySelectorAll("[data-uk-alt][data-en-alt]").forEach(function (element) {
-    element.alt = element.dataset[language + "Alt"];
-  });
-
-  document.querySelectorAll("[data-uk-aria-label][data-en-aria-label]").forEach(function (element) {
-    element.setAttribute("aria-label", element.dataset[language + "AriaLabel"]);
-  });
-
-  document.querySelectorAll("[data-uk-title][data-en-title]").forEach(function (element) {
-    element.title = element.dataset[language + "Title"];
-  });
-
-  const pageTitle = document.body.dataset["title" + language.charAt(0).toUpperCase() + language.slice(1)];
-  if (pageTitle) {
-    document.title = pageTitle;
-  }
-
-  if (languageButton) {
-    languageButton.textContent = language === "uk" ? "English" : "Українська";
-    languageButton.setAttribute("aria-label", language === "uk" ? "Switch language to English" : "Перемкнути мову на українську");
-  }
-}
-
-const savedLanguage = localStorage.getItem("mirage-language") || "uk";
-applyLanguage(savedLanguage);
-
-if (languageButton) {
-  languageButton.addEventListener("click", function () {
-    const nextLanguage = document.documentElement.lang === "uk" ? "en" : "uk";
-    localStorage.setItem("mirage-language", nextLanguage);
-    applyLanguage(nextLanguage);
+  document.addEventListener("mirage:languagechange", () => {
+    if (!document.body.contains(overlay)) return;
+    const nextCopy = getCopy();
+    overlay.querySelector("h2").textContent = nextCopy.spoilerTitle;
+    overlay.querySelector("p").textContent = nextCopy.spoilerText;
+    confirmBtn.textContent = nextCopy.spoilerConfirm;
+    backBtn.textContent = nextCopy.spoilerBack;
   });
 }
 
-const ghost = document.querySelector(".ghost-mascot");
+// 9. Polterguy Ghost Mascot
+const ghostMascot = document.querySelector(".ghost-mascot");
+const polterguyLaugh = document.getElementById("polterguy-laugh");
+if (ghostMascot) {
+  let dodgeIndex = 0;
+  const offsets = [
+    [-28, -16, -10],
+    [24, -18, 11],
+    [-20, 18, -8],
+    [26, 14, 9]
+  ];
 
-if (ghost) {
-  const laugh = document.querySelector("#polterguy-laugh");
-
-  ghost.addEventListener("pointerenter", function (event) {
-    const ghostPosition = ghost.getBoundingClientRect();
-    const distanceX = ghostPosition.left + ghostPosition.width / 2 - event.clientX;
-    const distanceY = ghostPosition.top + ghostPosition.height / 2 - event.clientY;
-
-    ghost.style.transform = "translate(" +
-      Math.max(-24, Math.min(24, distanceX / 2)) + "px, " +
-      Math.max(-18, Math.min(18, distanceY / 2)) + "px)";
-  });
-
-  ghost.addEventListener("pointerleave", function () {
-    ghost.style.transform = "";
-  });
-
-  ghost.addEventListener("click", function () {
-    if (laugh) {
-      laugh.currentTime = 0;
-      laugh.play();
-    }
-  });
-
-  ghost.addEventListener("keydown", function (event) {
-    if (event.key === "Enter" || event.key === " ") {
-      laugh.currentTime = 0;
-      laugh.play();
-    }
-  });
-}
-
-const cat = document.querySelector(".cat-character");
-
-if (cat) {
-  const meow = document.querySelector("#cat-meow");
-
-  cat.addEventListener("click", function () {
-    cat.classList.remove("is-moving");
-    cat.classList.remove("is-blinking");
-    cat.classList.remove("is-meowing");
-
-    cat.offsetWidth;
-
-    cat.classList.add("is-moving");
-    cat.classList.add("is-blinking");
-    cat.classList.add("is-meowing");
-
-    if (meow) {
-      meow.currentTime = 0;
-      meow.play().catch(function () {
-        cat.classList.remove("is-meowing");
-      });
-    }
-  });
-
-  if (meow) {
-    meow.addEventListener("ended", function () {
-      cat.classList.remove("is-meowing");
-    });
-
-    meow.addEventListener("error", function () {
-      cat.classList.remove("is-meowing");
-    });
-  }
-}
-
-const catMusic = document.querySelector("#cat-music");
-const musicScreenshots = document.querySelectorAll(".music-screenshot");
-
-if (catMusic) {
-  let activeTrack = null;
-  const volumeStorageKey = "mirage-music-volume";
-  const savedVolume = parseFloat(localStorage.getItem(volumeStorageKey));
-  let lastNonZeroVolume = (!Number.isNaN(savedVolume) && savedVolume > 0 && savedVolume <= 1) ? savedVolume : 1;
-  catMusic.volume = (!Number.isNaN(savedVolume) && savedVolume >= 0 && savedVolume <= 1) ? savedVolume : 1;
-  if (catMusic.volume === 0) {
-    catMusic.muted = true;
-  }
-
-  const musicLabels = {
-    uk: {
-      play: "Відтворити музику ",
-      pause: "Призупинити музику ",
-      restart: "Прослухати музику ще раз ",
-      seek: "Позиція треку",
-      volume: "Гучність музики",
-      mute: "Вимкнути звук",
-      unmute: "Увімкнути звук"
-    },
-    en: {
-      play: "Play music ",
-      pause: "Pause music ",
-      restart: "Replay music ",
-      seek: "Track position",
-      volume: "Music volume",
-      mute: "Mute music",
-      unmute: "Unmute music"
+  const triggerGhost = () => {
+    const [x, y, rot] = offsets[dodgeIndex % offsets.length];
+    dodgeIndex += 1;
+    ghostMascot.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(1.1)`;
+    if (polterguyLaugh) {
+      polterguyLaugh.currentTime = 0;
+      polterguyLaugh.play().catch(() => {});
     }
   };
 
-  function getVolumeIcon(volume, isMuted) {
-    if (isMuted || volume === 0) {
-      return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
+  ghostMascot.addEventListener("mouseenter", triggerGhost);
+  ghostMascot.addEventListener("click", () => {
+    triggerGhost();
+    document.dispatchEvent(new CustomEvent("mirage:achievement", { detail: { id: "ghost" } }));
+  });
+  ghostMascot.addEventListener("mouseleave", () => {
+    ghostMascot.style.transform = "";
+  });
+}
+
+// 10. Nameless Cat Interactive Character
+const catCharacter = document.querySelector(".cat-character");
+const catMeow = document.getElementById("cat-meow");
+if (catCharacter) {
+  let moveTimer;
+  let blinkTimer;
+  let meowTimer;
+
+  catCharacter.addEventListener("click", () => {
+    document.dispatchEvent(new CustomEvent("mirage:achievement", { detail: { id: "cat" } }));
+    catCharacter.classList.remove("is-moving", "is-blinking", "is-meowing");
+    void catCharacter.offsetWidth;
+    catCharacter.classList.add("is-moving", "is-blinking", "is-meowing");
+
+    clearTimeout(moveTimer);
+    clearTimeout(blinkTimer);
+    clearTimeout(meowTimer);
+
+    moveTimer = setTimeout(() => catCharacter.classList.remove("is-moving"), 1150);
+    blinkTimer = setTimeout(() => catCharacter.classList.remove("is-blinking"), 360);
+    meowTimer = setTimeout(() => catCharacter.classList.remove("is-meowing"), 560);
+
+    if (catMeow) {
+      catMeow.currentTime = 0;
+      catMeow.play().catch(() => {});
     }
-    if (volume < 0.5) {
-      return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>';
-    }
-    return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
+  });
+}
+
+// 11. Nameless Cat Screenshot Music Players
+const musicAudio = document.getElementById("cat-music");
+const musicScreenshots = document.querySelectorAll(".music-screenshot[data-track]");
+
+if (musicAudio && musicScreenshots.length) {
+  const players = [];
+  let activePlayer = null;
+  let savedVolume = Number(localStorage.getItem(VOLUME_KEY));
+  if (Number.isNaN(savedVolume) || savedVolume < 0 || savedVolume > 1) {
+    savedVolume = 0.85;
   }
+  musicAudio.volume = savedVolume;
 
-  function updateVolumeControls() {
-    const isMuted = catMusic.muted || catMusic.volume === 0;
-    const displayVolume = isMuted ? 0 : catMusic.volume;
-    const muteKey = isMuted ? "unmute" : "mute";
-    const currentLanguage = document.documentElement.lang === "en" ? "en" : "uk";
-
-    document.querySelectorAll(".music-volume").forEach(function (volumeBox) {
-      const muteButton = volumeBox.querySelector(".music-mute");
-      const slider = volumeBox.querySelector(".music-volume-slider");
-
-      slider.value = String(displayVolume);
-      slider.style.setProperty("--volume-percent", Math.round(displayVolume * 100) + "%");
-      muteButton.innerHTML = getVolumeIcon(catMusic.volume, isMuted);
-      muteButton.setAttribute("aria-pressed", String(isMuted));
-
-      ["uk", "en"].forEach(function (language) {
-        const muteLabel = musicLabels[language][muteKey];
-        muteButton.setAttribute("data-" + language + "-aria-label", muteLabel);
-        muteButton.setAttribute("data-" + language + "-title", muteLabel);
-        slider.setAttribute("data-" + language + "-aria-label", musicLabels[language].volume);
-        slider.setAttribute("data-" + language + "-title", musicLabels[language].volume);
-      });
-
-      const activeMuteLabel = musicLabels[currentLanguage][muteKey];
-      muteButton.setAttribute("aria-label", activeMuteLabel);
-      muteButton.title = activeMuteLabel;
-      slider.setAttribute("aria-label", musicLabels[currentLanguage].volume);
-      slider.title = musicLabels[currentLanguage].volume;
+  const updateVolumeVisuals = () => {
+    const pct = musicAudio.muted ? 0 : Math.round(musicAudio.volume * 100);
+    players.forEach(({ volumeSlider, muteBtn }) => {
+      volumeSlider.value = String(pct);
+      volumeSlider.style.setProperty("--volume-percent", `${pct}%`);
+      muteBtn.textContent = musicAudio.muted || pct === 0 ? "🔇" : "🔊";
     });
-  }
+  };
 
-  function updateProgressControls() {
-    const duration = Number.isFinite(catMusic.duration) ? catMusic.duration : 0;
-    const progress = duration > 0 ? catMusic.currentTime / duration : 0;
-    const currentLanguage = document.documentElement.lang === "en" ? "en" : "uk";
-
-    document.querySelectorAll(".music-progress").forEach(function (progressSlider) {
-      progressSlider.max = String(duration);
-      progressSlider.value = String(catMusic.currentTime);
-      progressSlider.style.setProperty("--progress-percent", Math.round(progress * 100) + "%");
-      ["uk", "en"].forEach(function (language) {
-        progressSlider.setAttribute("data-" + language + "-aria-label", musicLabels[language].seek);
-        progressSlider.setAttribute("data-" + language + "-title", musicLabels[language].seek);
-      });
-      progressSlider.setAttribute("aria-label", musicLabels[currentLanguage].seek);
-      progressSlider.title = musicLabels[currentLanguage].seek;
+  const syncPlayers = () => {
+    const copy = getCopy();
+    const isPlaying = !musicAudio.paused;
+    players.forEach((p) => {
+      const isCurrent = p === activePlayer;
+      p.wrapper.classList.toggle("is-active", isCurrent);
+      p.wrapper.classList.toggle("is-playing", isCurrent && isPlaying);
+      p.controlBtn.textContent = isCurrent && isPlaying ? "❚❚" : "▶";
+      p.controlBtn.setAttribute("aria-label", isCurrent && isPlaying ? copy.pauseLabel : copy.playLabel);
     });
-  }
+  };
 
-  function updateMusicControls() {
-    musicScreenshots.forEach(function (screenshot) {
-      const player = screenshot.parentElement;
-      const control = player.querySelector(".music-control");
-      const track = screenshot.dataset.track;
-      const isActiveTrack = track === activeTrack;
-      const isPlaying = isActiveTrack && !catMusic.paused && !catMusic.ended;
-      const action = isPlaying ? "pause" : (isActiveTrack && catMusic.ended ? "restart" : "play");
+  musicScreenshots.forEach((img) => {
+    const track = img.dataset.track;
+    const wrapper = document.createElement("div");
+    wrapper.className = "music-player";
+    img.parentNode.insertBefore(wrapper, img);
+    wrapper.appendChild(img);
 
-      player.classList.toggle("is-active", isActiveTrack);
-      player.classList.toggle("is-playing", isPlaying);
-      control.textContent = action === "pause" ? "Ⅱ" : (action === "restart" ? "↻" : "▶");
-      control.dataset.action = action;
-      control.setAttribute("aria-pressed", String(isPlaying));
-
-      ["uk", "en"].forEach(function (language) {
-        const label = musicLabels[language][action] + track;
-        control.setAttribute("data-" + language + "-aria-label", label);
-        screenshot.setAttribute("data-" + language + "-aria-label", label);
-      });
-
-      const label = musicLabels[document.documentElement.lang][action] + track;
-      control.setAttribute("aria-label", label);
-      control.title = label;
-      screenshot.setAttribute("aria-label", label);
-      screenshot.setAttribute("aria-pressed", String(isPlaying));
-    });
-  }
-
-  function playScreenshotMusic(screenshot) {
-    const track = screenshot.dataset.track;
-
-    if (track === activeTrack) {
-      if (catMusic.paused) {
-        if (catMusic.ended) {
-          catMusic.currentTime = 0;
-        }
-        catMusic.play().catch(function (error) {
-          console.error("Unable to play screenshot music.", error);
-          updateMusicControls();
-        });
-      } else {
-        catMusic.pause();
-      }
-      return;
-    }
-
-    activeTrack = track;
-    catMusic.src = "music/music" + track + ".mp3";
-    updateMusicControls();
-    catMusic.play().catch(function (error) {
-      console.error("Unable to play screenshot music.", error);
-      updateMusicControls();
-    });
-  }
-
-  musicScreenshots.forEach(function (screenshot) {
-    const player = document.createElement("div");
-    player.className = "music-player";
-    screenshot.parentNode.insertBefore(player, screenshot);
-    player.appendChild(screenshot);
-
-    const waveform = document.createElement("div");
-    waveform.className = "music-wave";
-    waveform.setAttribute("aria-hidden", "true");
-    for (let index = 0; index < 18; index += 1) {
+    const wave = document.createElement("div");
+    wave.className = "music-wave";
+    for (let i = 0; i < 18; i += 1) {
       const bar = document.createElement("span");
-      bar.style.setProperty("--bar-height", (25 + ((index * 37) % 76)) + "%");
-      bar.style.setProperty("--bar-delay", (index * -0.07) + "s");
-      waveform.appendChild(bar);
+      bar.style.setProperty("--bar-height", `${12 + ((i * 7) % 18)}px`);
+      bar.style.setProperty("--bar-delay", `${(i % 6) * 0.09}s`);
+      wave.appendChild(bar);
     }
-    player.appendChild(waveform);
 
-    const progressSlider = document.createElement("input");
-    progressSlider.className = "music-progress";
-    progressSlider.type = "range";
-    progressSlider.min = "0";
-    progressSlider.max = "0";
-    progressSlider.step = "0.01";
-    progressSlider.value = "0";
-    progressSlider.addEventListener("input", function (event) {
-      event.stopPropagation();
-      catMusic.currentTime = parseFloat(progressSlider.value);
-      updateProgressControls();
-    });
-    progressSlider.addEventListener("click", function (event) {
-      event.stopPropagation();
-    });
-    player.appendChild(progressSlider);
+    const progress = document.createElement("input");
+    progress.type = "range";
+    progress.min = "0";
+    progress.max = "100";
+    progress.value = "0";
+    progress.className = "music-progress";
 
-    const control = document.createElement("button");
-    control.className = "music-control";
-    control.type = "button";
-    control.addEventListener("click", function (event) {
-      event.stopPropagation();
-      playScreenshotMusic(screenshot);
-    });
-    player.appendChild(control);
+    const controlBtn = document.createElement("button");
+    controlBtn.type = "button";
+    controlBtn.className = "music-control";
+    controlBtn.textContent = "▶";
 
     const volumeBox = document.createElement("div");
     volumeBox.className = "music-volume";
-    volumeBox.addEventListener("click", function (event) {
-      event.stopPropagation();
-    });
 
-    const muteButton = document.createElement("button");
-    muteButton.className = "music-mute";
-    muteButton.type = "button";
-    muteButton.addEventListener("click", function (event) {
-      event.stopPropagation();
-      if (catMusic.muted || catMusic.volume === 0) {
-        catMusic.muted = false;
-        catMusic.volume = lastNonZeroVolume > 0 ? lastNonZeroVolume : 0.7;
-      } else {
-        if (catMusic.volume > 0) {
-          lastNonZeroVolume = catMusic.volume;
-        }
-        catMusic.muted = true;
-      }
-      localStorage.setItem(volumeStorageKey, String(catMusic.muted ? 0 : catMusic.volume));
-      updateVolumeControls();
-    });
+    const muteBtn = document.createElement("button");
+    muteBtn.type = "button";
+    muteBtn.className = "music-mute";
 
     const volumeSlider = document.createElement("input");
-    volumeSlider.className = "music-volume-slider";
     volumeSlider.type = "range";
     volumeSlider.min = "0";
-    volumeSlider.max = "1";
-    volumeSlider.step = "0.01";
-    volumeSlider.addEventListener("input", function (event) {
-      event.stopPropagation();
-      const nextVolume = parseFloat(volumeSlider.value);
-      catMusic.volume = nextVolume;
-      catMusic.muted = nextVolume === 0;
-      if (nextVolume > 0) {
-        lastNonZeroVolume = nextVolume;
+    volumeSlider.max = "100";
+    volumeSlider.className = "music-volume-slider";
+
+    volumeBox.append(muteBtn, volumeSlider);
+    wrapper.append(wave, progress, controlBtn, volumeBox);
+
+    const playerObj = { track, wrapper, progress, controlBtn, muteBtn, volumeSlider };
+    players.push(playerObj);
+
+    const toggleTrack = () => {
+      if (activePlayer === playerObj) {
+        if (musicAudio.paused) {
+          musicAudio.play().catch(() => {});
+        } else {
+          musicAudio.pause();
+        }
+      } else {
+        activePlayer = playerObj;
+        musicAudio.src = `music/music${track}.mp3`;
+        musicAudio.play().catch(() => {});
       }
-      localStorage.setItem(volumeStorageKey, String(nextVolume));
-      updateVolumeControls();
-    });
+      syncPlayers();
+    };
 
-    volumeBox.appendChild(muteButton);
-    volumeBox.appendChild(volumeSlider);
-    player.appendChild(volumeBox);
+    img.addEventListener("click", toggleTrack);
+    controlBtn.addEventListener("click", toggleTrack);
 
-    screenshot.addEventListener("click", function () {
-      playScreenshotMusic(screenshot);
-    });
-
-    screenshot.addEventListener("keydown", function (event) {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        playScreenshotMusic(screenshot);
+    progress.addEventListener("input", () => {
+      if (activePlayer === playerObj && Number.isFinite(musicAudio.duration) && musicAudio.duration > 0) {
+        const pct = Number(progress.value);
+        musicAudio.currentTime = (pct / 100) * musicAudio.duration;
+        progress.style.setProperty("--progress-percent", `${pct}%`);
       }
     });
+
+    muteBtn.addEventListener("click", () => {
+      musicAudio.muted = !musicAudio.muted;
+      updateVolumeVisuals();
+    });
+
+    volumeSlider.addEventListener("input", () => {
+      const val = Number(volumeSlider.value) / 100;
+      musicAudio.volume = val;
+      musicAudio.muted = val === 0;
+      localStorage.setItem(VOLUME_KEY, String(val));
+      updateVolumeVisuals();
+    });
   });
 
-  ["play", "pause", "ended", "error"].forEach(function (eventName) {
-    catMusic.addEventListener(eventName, updateMusicControls);
+  musicAudio.addEventListener("timeupdate", () => {
+    if (!activePlayer || !Number.isFinite(musicAudio.duration) || musicAudio.duration <= 0) return;
+    const pct = (musicAudio.currentTime / musicAudio.duration) * 100;
+    activePlayer.progress.value = String(pct);
+    activePlayer.progress.style.setProperty("--progress-percent", `${pct.toFixed(1)}%`);
   });
-  catMusic.addEventListener("volumechange", updateVolumeControls);
-  ["timeupdate", "loadedmetadata", "durationchange"].forEach(function (eventName) {
-    catMusic.addEventListener(eventName, updateProgressControls);
+
+  musicAudio.addEventListener("play", () => {
+    syncPlayers();
+    document.dispatchEvent(new CustomEvent("mirage:achievement", { detail: { id: "dj" } }));
   });
-  updateMusicControls();
-  updateProgressControls();
-  updateVolumeControls();
+  musicAudio.addEventListener("pause", syncPlayers);
+  musicAudio.addEventListener("ended", () => {
+    if (activePlayer) {
+      activePlayer.progress.value = "0";
+      activePlayer.progress.style.setProperty("--progress-percent", "0%");
+    }
+    syncPlayers();
+  });
+
+  // Floating Now-Playing Mini Bar
+  const ostBar = document.createElement("div");
+  ostBar.className = "floating-ost-bar";
+  ostBar.innerHTML = `
+    <button class="ost-bar-btn ost-prev" type="button" aria-label="Previous track">◀</button>
+    <span class="ost-bar-title">Track 1</span>
+    <button class="ost-bar-btn ost-toggle" type="button" aria-label="Play or pause">▶</button>
+    <button class="ost-bar-btn ost-next" type="button" aria-label="Next track">▶▶</button>
+  `;
+  document.body.appendChild(ostBar);
+
+  const ostTitle = ostBar.querySelector(".ost-bar-title");
+  const ostToggle = ostBar.querySelector(".ost-toggle");
+  const ostPrev = ostBar.querySelector(".ost-prev");
+  const ostNext = ostBar.querySelector(".ost-next");
+
+  const syncOstBar = () => {
+    if (!activePlayer) {
+      ostBar.classList.remove("is-visible");
+      return;
+    }
+    const isEn = getLanguage() === "en";
+    ostBar.classList.add("is-visible");
+    ostTitle.textContent = isEn
+      ? `Nameless Cat OST #${activePlayer.track}`
+      : `Nameless Cat OST • Трек #${activePlayer.track}`;
+    ostToggle.textContent = musicAudio.paused ? "▶" : "❚❚";
+  };
+
+  const playByOffset = (delta) => {
+    const currentIdx = activePlayer ? players.indexOf(activePlayer) : 0;
+    const nextIdx = (currentIdx + delta + players.length) % players.length;
+    const target = players[nextIdx];
+    activePlayer = target;
+    musicAudio.src = `music/music${target.track}.mp3`;
+    musicAudio.play().catch(() => {});
+    syncPlayers();
+    syncOstBar();
+  };
+
+  ostToggle.addEventListener("click", () => {
+    if (!activePlayer) return;
+    if (musicAudio.paused) musicAudio.play().catch(() => {});
+    else musicAudio.pause();
+    syncPlayers();
+    syncOstBar();
+  });
+  ostPrev.addEventListener("click", () => playByOffset(-1));
+  ostNext.addEventListener("click", () => playByOffset(1));
+  musicAudio.addEventListener("play", syncOstBar);
+  musicAudio.addEventListener("pause", syncOstBar);
+
+  document.addEventListener("mirage:languagechange", () => {
+    syncPlayers();
+    syncOstBar();
+  });
+  updateVolumeVisuals();
+  syncPlayers();
 }
 
-const charactersSlider = document.querySelector(".characters-slider");
+// 12. Hamster Characters 3D Slider + Bio Toggle
+const slider = document.querySelector(".characters-slider");
+if (slider) {
+  const track = slider.querySelector(".slider-track");
+  const slides = Array.from(slider.querySelectorAll(".character-slide"));
+  const prevBtn = slider.querySelector(".slider-btn.prev");
+  const nextBtn = slider.querySelector(".slider-btn.next");
+  const dotsWrap = slider.querySelector(".slider-dots");
+  const counter = slider.querySelector(".slider-counter");
+  let index = 0;
+  let startX = null;
 
-if (charactersSlider) {
-  const track = charactersSlider.querySelector(".slider-track");
-  const slides = charactersSlider.querySelectorAll(".character-slide");
-  const prevButton = charactersSlider.querySelector(".slider-prev");
-  const nextButton = charactersSlider.querySelector(".slider-next");
-  const dotsContainer = document.querySelector(".slider-dots");
-  const counter = document.querySelector(".slider-counter");
-  let currentIndex = 0;
-  let touchStartX = null;
-
-  const dots = Array.from(slides).map(function (slide, index) {
+  const dots = slides.map((_, idx) => {
     const dot = document.createElement("button");
-    const ukLabel = "Персонаж " + (index + 1);
-    const enLabel = "Character " + (index + 1);
-    dot.className = "slider-dot";
     dot.type = "button";
-    dot.setAttribute("role", "tab");
-    dot.setAttribute("data-uk-aria-label", ukLabel);
-    dot.setAttribute("data-en-aria-label", enLabel);
-    dot.setAttribute("aria-label", document.documentElement.lang === "en" ? enLabel : ukLabel);
-    dot.addEventListener("click", function () {
-      goToSlide(index);
-    });
-    if (dotsContainer) {
-      dotsContainer.appendChild(dot);
-    }
+    dot.className = "slider-dot";
+    dot.addEventListener("click", () => goTo(idx));
+    dotsWrap?.appendChild(dot);
     return dot;
   });
 
-  function goToSlide(index) {
-    currentIndex = (index + slides.length) % slides.length;
-    track.style.transform = "translateX(-" + (currentIndex * 100) + "%)";
-
-    dots.forEach(function (dot, dotIndex) {
-      const isActive = dotIndex === currentIndex;
-      dot.classList.toggle("is-active", isActive);
-      dot.setAttribute("aria-selected", String(isActive));
+  function goTo(nextIndex) {
+    index = (nextIndex + slides.length) % slides.length;
+    if (track) {
+      track.style.transform = `translateX(-${index * 100}%)`;
+    }
+    slides.forEach((s, idx) => {
+      s.classList.toggle("is-current", idx === index);
+      if (idx !== index) s.classList.remove("show-bio");
     });
-
+    dots.forEach((d, idx) => d.classList.toggle("is-active", idx === index));
     if (counter) {
-      counter.textContent = (currentIndex + 1) + " / " + slides.length;
+      counter.textContent = `${index + 1} / ${slides.length}`;
     }
   }
 
-  if (prevButton) {
-    prevButton.addEventListener("click", function () {
-      goToSlide(currentIndex - 1);
+  slides.forEach((slide, idx) => {
+    slide.addEventListener("click", () => {
+      if (idx === index) {
+        slide.classList.toggle("show-bio");
+      }
     });
-  }
-
-  if (nextButton) {
-    nextButton.addEventListener("click", function () {
-      goToSlide(currentIndex + 1);
+    slide.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && idx === index) {
+        e.preventDefault();
+        slide.classList.toggle("show-bio");
+      }
     });
-  }
+  });
 
-  charactersSlider.addEventListener("keydown", function (event) {
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      goToSlide(currentIndex - 1);
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      goToSlide(currentIndex + 1);
+  prevBtn?.addEventListener("click", () => goTo(index - 1));
+  nextBtn?.addEventListener("click", () => goTo(index + 1));
+
+  slider.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") goTo(index - 1);
+    if (event.key === "ArrowRight") goTo(index + 1);
+  });
+
+  slider.addEventListener("pointerdown", (event) => {
+    startX = event.clientX;
+  });
+
+  slider.addEventListener("pointerup", (event) => {
+    if (startX === null) return;
+    const diff = event.clientX - startX;
+    if (Math.abs(diff) > 40) {
+      goTo(diff > 0 ? index - 1 : index + 1);
     }
+    startX = null;
   });
 
-  charactersSlider.addEventListener("pointerdown", function (event) {
-    touchStartX = event.clientX;
-  });
+  goTo(0);
+}
 
-  charactersSlider.addEventListener("pointerup", function (event) {
-    if (touchStartX === null) {
+
+// 13. 8-Bit Web Audio SFX, CRT Mode & Konami Arcade Party
+const CRT_KEY = "mirage-crt";
+const SFX_KEY = "mirage-sfx";
+let sfxEnabled = localStorage.getItem(SFX_KEY) === "1";
+let audioCtx = null;
+
+function playRetroTone(freq = 520, duration = 0.06, type = "square", gainPeak = 0.05) {
+  if (!sfxEnabled) return;
+  try {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(gainPeak, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch {
+    // Ignore audio context blocks
+  }
+}
+
+const crtBtn = document.querySelector(".crt-toggle");
+const sfxBtn = document.querySelector(".sfx-toggle");
+
+function applyCrt(enabled) {
+  document.body.classList.toggle("crt-mode", enabled);
+  if (crtBtn) {
+    crtBtn.setAttribute("aria-pressed", String(enabled));
+    crtBtn.classList.toggle("is-on", enabled);
+  }
+}
+
+function applySfx(enabled) {
+  sfxEnabled = enabled;
+  if (sfxBtn) {
+    sfxBtn.setAttribute("aria-pressed", String(enabled));
+    sfxBtn.classList.toggle("is-on", enabled);
+  }
+}
+
+applyCrt(localStorage.getItem(CRT_KEY) === "1");
+applySfx(sfxEnabled);
+
+crtBtn?.addEventListener("click", () => {
+  const next = !document.body.classList.contains("crt-mode");
+  localStorage.setItem(CRT_KEY, next ? "1" : "0");
+  applyCrt(next);
+  playRetroTone(next ? 660 : 330, 0.08);
+});
+
+sfxBtn?.addEventListener("click", () => {
+  const next = !sfxEnabled;
+  localStorage.setItem(SFX_KEY, next ? "1" : "0");
+  applySfx(next);
+  if (next) playRetroTone(740, 0.09);
+});
+
+// Konami Code & Logo 5-Click Easter Egg
+const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+let konamiPos = 0;
+let logoClicks = 0;
+let logoResetTimer;
+
+function triggerArcadeParty() {
+  document.body.classList.toggle("arcade-party");
+  playRetroTone(523, 0.08);
+  setTimeout(() => playRetroTone(659, 0.08), 80);
+  setTimeout(() => playRetroTone(784, 0.14), 160);
+  if (!REDUCED_MOTION) {
+    for (let i = 0; i < 28; i += 1) {
+      const sq = document.createElement("span");
+      sq.className = "click-spark";
+      sq.style.left = `${Math.random() * 100}vw`;
+      sq.style.top = `${20 + Math.random() * 50}vh`;
+      sq.style.background = ["#ff6363", "#72d6ff", "#ffd166", "#27d980"][i % 4];
+      document.body.appendChild(sq);
+      const anim = sq.animate(
+        [
+          { transform: "translate(0,0) scale(1.2)", opacity: 1 },
+          { transform: `translate(${(Math.random() - 0.5) * 160}px, ${60 + Math.random() * 140}px) scale(0)`, opacity: 0 }
+        ],
+        { duration: 900, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      );
+      anim.onfinish = () => sq.remove();
+    }
+  }
+}
+
+document.addEventListener("keydown", (e) => {
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (key === KONAMI[konamiPos]) {
+    konamiPos += 1;
+    if (konamiPos === KONAMI.length) {
+      konamiPos = 0;
+      triggerArcadeParty();
+    }
+  } else {
+    konamiPos = 0;
+  }
+});
+
+document.querySelector(".brand")?.addEventListener("click", (e) => {
+  logoClicks += 1;
+  clearTimeout(logoResetTimer);
+  logoResetTimer = setTimeout(() => { logoClicks = 0; }, 1200);
+  if (logoClicks >= 5) {
+    e.preventDefault();
+    logoClicks = 0;
+    triggerArcadeParty();
+  }
+});
+
+// 14. Pixel Achievement HUD & Toasts
+const ACH_KEY = "mirage-achievements";
+const VISITED_KEY = "mirage-visited-pages";
+const ACHIEVEMENTS = [
+  { id: "theme", icon: "🌗", uk: "Володар тем", en: "Theme Shifter", ukDesc: "Перемкнути тему оформлення", enDesc: "Switch between Dark & Light" },
+  { id: "lang", icon: "🌐", uk: "Поліглот", en: "Polyglot", ukDesc: "Змінити мову сайту", enDesc: "Switch site language" },
+  { id: "ghost", icon: "👻", uk: "Мисливець на привидів", en: "Ghostbuster", ukDesc: "Упіймати Полтергая", enDesc: "Catch & click Polterguy" },
+  { id: "cat", icon: "🐱", uk: "Кошачий шептун", en: "Cat Whisperer", ukDesc: "Погладити Безіменного кота", enDesc: "Pet the Nameless Cat" },
+  { id: "dj", icon: "🎵", uk: "Саундтрек-DJ", en: "Soundtrack DJ", ukDesc: "Увімкнути OST Nameless Cat", enDesc: "Play a Nameless Cat OST track" },
+  { id: "explorer", icon: "🧭", uk: "Дослідник Mirage", en: "Mirage Explorer", ukDesc: "Відвідати всі 3 сторінки ігор", enDesc: "Visit all 3 game pages" }
+];
+
+const toastStack = document.createElement("div");
+toastStack.className = "ach-toast-stack";
+document.body.appendChild(toastStack);
+
+function getUnlockedAchievements() {
+  try {
+    return JSON.parse(localStorage.getItem(ACH_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function updateTrophyCount() {
+  const unlocked = getUnlockedAchievements();
+  document.querySelectorAll(".trophy-count").forEach((el) => {
+    el.textContent = `${unlocked.length}/${ACHIEVEMENTS.length}`;
+  });
+}
+
+function showAchievementToast(ach) {
+  const isEn = getLanguage() === "en";
+  const toast = document.createElement("div");
+  toast.className = "ach-toast";
+  toast.innerHTML = `<span class="ach-icon">${ach.icon}</span><div><strong>${isEn ? "Unlocked:" : "Відкрито:"} ${isEn ? ach.en : ach.uk}</strong><div>${isEn ? ach.enDesc : ach.ukDesc}</div></div>`;
+  toastStack.appendChild(toast);
+  setTimeout(() => toast.remove(), 3400);
+}
+
+function unlockAchievement(id) {
+  const ach = ACHIEVEMENTS.find((item) => item.id === id);
+  if (!ach) return;
+  const unlocked = getUnlockedAchievements();
+  if (unlocked.includes(id)) return;
+  unlocked.push(id);
+  localStorage.setItem(ACH_KEY, JSON.stringify(unlocked));
+  updateTrophyCount();
+  showAchievementToast(ach);
+  playRetroTone(587, 0.08);
+  setTimeout(() => playRetroTone(880, 0.14), 90);
+}
+
+document.addEventListener("mirage:achievement", (e) => {
+  if (e.detail?.id) unlockAchievement(e.detail.id);
+});
+
+const currentPage = document.body.dataset.page;
+if (currentPage) {
+  try {
+    const visited = JSON.parse(localStorage.getItem(VISITED_KEY) || "[]");
+    if (!visited.includes(currentPage)) {
+      visited.push(currentPage);
+      localStorage.setItem(VISITED_KEY, JSON.stringify(visited));
+    }
+    if (["hamster", "polterguy", "namelesscat"].every((p) => visited.includes(p))) {
+      unlockAchievement("explorer");
+    }
+  } catch {
+    // Ignore storage issues
+  }
+}
+
+updateTrophyCount();
+
+// Achievement Drawer Modal
+const achBackdrop = document.createElement("div");
+achBackdrop.className = "mirage-modal-backdrop";
+achBackdrop.hidden = true;
+achBackdrop.innerHTML = `
+  <div class="ach-drawer" role="dialog" aria-modal="true">
+    <div class="ach-drawer-head">
+      <h2 class="ach-drawer-title"></h2>
+      <button class="icon-pill ach-close" type="button">✕</button>
+    </div>
+    <div class="ach-grid"></div>
+  </div>
+`;
+document.body.appendChild(achBackdrop);
+
+function renderAchievementDrawer() {
+  const isEn = getLanguage() === "en";
+  const unlocked = getUnlockedAchievements();
+  achBackdrop.querySelector(".ach-drawer-title").textContent = isEn
+    ? `Achievements (${unlocked.length}/${ACHIEVEMENTS.length})`
+    : `Досягнення (${unlocked.length}/${ACHIEVEMENTS.length})`;
+  const grid = achBackdrop.querySelector(".ach-grid");
+  grid.innerHTML = ACHIEVEMENTS.map((ach) => {
+    const ok = unlocked.includes(ach.id);
+    return `
+      <div class="ach-card ${ok ? "is-unlocked" : "is-locked"}">
+        <span class="ach-icon">${ach.icon}</span>
+        <div>
+          <strong>${isEn ? ach.en : ach.uk}</strong>
+          <div style="font-size:12px;color:var(--text-muted)">${isEn ? ach.enDesc : ach.ukDesc}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+document.querySelectorAll(".trophy-toggle").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    renderAchievementDrawer();
+    achBackdrop.hidden = false;
+    playRetroTone(520, 0.05);
+  });
+});
+
+achBackdrop.querySelector(".ach-close").addEventListener("click", () => {
+  achBackdrop.hidden = true;
+});
+achBackdrop.addEventListener("click", (e) => {
+  if (e.target === achBackdrop) achBackdrop.hidden = true;
+});
+
+// 15. Command Palette (Ctrl+K)
+const cmdBackdrop = document.createElement("div");
+cmdBackdrop.className = "mirage-modal-backdrop";
+cmdBackdrop.hidden = true;
+cmdBackdrop.innerHTML = `
+  <div class="cmd-palette" role="dialog" aria-modal="true">
+    <input class="cmd-input" type="text" autocomplete="off">
+    <div class="cmd-list"></div>
+  </div>
+`;
+document.body.appendChild(cmdBackdrop);
+
+const cmdInput = cmdBackdrop.querySelector(".cmd-input");
+const cmdList = cmdBackdrop.querySelector(".cmd-list");
+let cmdSelectedIndex = 0;
+
+function getCommands() {
+  const isEn = getLanguage() === "en";
+  return [
+    { label: isEn ? "Home — Catalog" : "Головна — Каталог", hint: "index.html", run: () => { window.location.href = "index.html"; } },
+    { label: "Go! Go! Hamster Chief!", hint: "hamster.html", run: () => { window.location.href = "hamster.html"; } },
+    { label: "Haunting Starring Polterguy", hint: "polterguy.html", run: () => { window.location.href = "polterguy.html"; } },
+    { label: "Nameless Cat", hint: "namelesscat.html", run: () => { window.location.href = "namelesscat.html"; } },
+    { label: isEn ? "Toggle Dark / Light Theme" : "Перемкнути тему (День / Ніч)", hint: "Theme", run: () => themeButton?.click() },
+    { label: isEn ? "Switch Language (UK / EN)" : "Змінити мову (UK / EN)", hint: "Lang", run: () => languageButton?.click() },
+    { label: isEn ? "Toggle CRT Scanlines" : "Увімкнути / вимкнути CRT-ефект", hint: "CRT", run: () => crtBtn?.click() },
+    { label: isEn ? "Toggle 8-bit Sound FX" : "Увімкнути / вимкнути 8-біт звуки", hint: "SFX", run: () => sfxBtn?.click() },
+    { label: isEn ? "Open Achievements" : "Відкрити досягнення", hint: "Trophy", run: () => { renderAchievementDrawer(); achBackdrop.hidden = false; } }
+  ];
+}
+
+function renderCommands() {
+  const q = cmdInput.value.trim().toLowerCase();
+  const items = getCommands().filter((c) => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q));
+  if (cmdSelectedIndex >= items.length) cmdSelectedIndex = Math.max(0, items.length - 1);
+  cmdList.innerHTML = "";
+  items.forEach((item, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `cmd-item${idx === cmdSelectedIndex ? " is-selected" : ""}`;
+    btn.innerHTML = `<span>${item.label}</span><small>${item.hint}</small>`;
+    btn.addEventListener("click", () => {
+      cmdBackdrop.hidden = true;
+      item.run();
+    });
+    cmdList.appendChild(btn);
+  });
+  return items;
+}
+
+function openCmdPalette() {
+  const isEn = getLanguage() === "en";
+  cmdInput.placeholder = isEn ? "Type a command or game name..." : "Введіть команду або назву гри...";
+  cmdInput.value = "";
+  cmdSelectedIndex = 0;
+  renderCommands();
+  cmdBackdrop.hidden = false;
+  cmdInput.focus();
+  playRetroTone(620, 0.05);
+}
+
+document.querySelectorAll(".cmd-toggle").forEach((btn) => btn.addEventListener("click", openCmdPalette));
+cmdBackdrop.addEventListener("click", (e) => {
+  if (e.target === cmdBackdrop) cmdBackdrop.hidden = true;
+});
+cmdInput.addEventListener("input", () => {
+  cmdSelectedIndex = 0;
+  renderCommands();
+});
+cmdInput.addEventListener("keydown", (e) => {
+  const items = renderCommands();
+  if (e.key === "ArrowDown" && items.length) {
+    e.preventDefault();
+    cmdSelectedIndex = (cmdSelectedIndex + 1) % items.length;
+    renderCommands();
+  } else if (e.key === "ArrowUp" && items.length) {
+    e.preventDefault();
+    cmdSelectedIndex = (cmdSelectedIndex - 1 + items.length) % items.length;
+    renderCommands();
+  } else if (e.key === "Enter" && items[cmdSelectedIndex]) {
+    e.preventDefault();
+    cmdBackdrop.hidden = true;
+    items[cmdSelectedIndex].run();
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    if (cmdBackdrop.hidden) openCmdPalette();
+    else cmdBackdrop.hidden = true;
+  } else if (e.key === "Escape") {
+    cmdBackdrop.hidden = true;
+    achBackdrop.hidden = true;
+  }
+});
+
+// 16. 3D Flip Cards + Hero Subtitle Scramble + Vibe Matcher Quiz
+document.querySelectorAll(".card-flip-btn").forEach((btn) => {
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    btn.closest(".game-card")?.classList.toggle("is-flipped");
+    playRetroTone(480, 0.06);
+  });
+});
+
+const heroSub = document.querySelector(".hero-subtitle");
+if (heroSub && !REDUCED_MOTION) {
+  const taglines = {
+    uk: [
+      "Авторські історії, інтерактивні маскоти, саундтреки та атмосфера незвичайних інді й ретро-ігор.",
+      "Піксельний портал: 3 культові гри, 5 треків OST, таємні досягнення й живі герої.",
+      "Відкривай приховані перлини — від 16-бітних примар до затишного бістро хом'яка."
+    ],
+    en: [
+      "Curated stories, interactive mascots, soundtracks, and the atmosphere of unforgettable indie & retro games.",
+      "Pixel portal: 3 cult games, 5 OST tracks, secret achievements, and living mascots.",
+      "Discover hidden gems — from 16-bit ghosts to a cozy hamster bistro."
+    ]
+  };
+  let lineIdx = 0;
+  setInterval(() => {
+    if (document.hidden) return;
+    lineIdx = (lineIdx + 1) % taglines.uk.length;
+    const lang = getLanguage();
+    heroSub.style.opacity = "0";
+    setTimeout(() => {
+      heroSub.textContent = taglines[lang][lineIdx];
+      heroSub.style.opacity = "1";
+    }, 220);
+  }, 6000);
+}
+
+const quizBody = document.getElementById("vibe-quiz-body");
+if (quizBody) {
+  const questionEl = document.getElementById("vibe-question");
+  const optionsEl = document.getElementById("vibe-options");
+  const stepBadge = document.getElementById("vibe-step-badge");
+  const resultBox = document.getElementById("vibe-result");
+  const resultTitle = document.getElementById("vibe-result-title");
+  const resultDesc = document.getElementById("vibe-result-desc");
+  const resultLink = document.getElementById("vibe-result-link");
+  const retryBtn = document.getElementById("vibe-retry-btn");
+
+  const QUESTIONS = [
+    {
+      uk: "1. Яку атмосферу хочеться відчути просто зараз?",
+      en: "1. What atmosphere do you crave right now?",
+      options: [
+        { game: "hamster", uk: "🔪 Кулінарний симулятор із моторошним горор-твістом", en: "🔪 A cooking sim with a creepy horror twist" },
+        { game: "polterguy", uk: "👻 Веселий 16-бітний хаос і пранки", en: "👻 Mischievous 16-bit chaos & pranks" },
+        { game: "namelesscat", uk: "🌙 Тиха меланхолія, тіні й музика", en: "🌙 Quiet melancholy, shadows & music" }
+      ]
+    },
+    {
+      uk: "2. Який темп геймплею тобі ближчий?",
+      en: "2. Which gameplay pace fits you best?",
+      options: [
+        { game: "hamster", uk: "🍳 Готувати дивні замовлення й розкривати жахи", en: "🍳 Cooking strange orders & uncovering horror" },
+        { game: "polterguy", uk: "⚡ Швидкі пастки та реакції", en: "⚡ Fast traps & slapstick scares" },
+        { game: "namelesscat", uk: "🎯 Точні стрибки й ритм-боси", en: "🎯 Precision jumps & rhythm bosses" }
+      ]
+    },
+    {
+      uk: "3. Який супутник здається найкрутішим?",
+      en: "3. Pick your favorite companion:",
+      options: [
+        { game: "hamster", uk: "🐹 Хом'як-шеф із кухарським ковпаком", en: "🐹 A hamster chef in a tall hat" },
+        { game: "polterguy", uk: "💚 Привид Полтергай на скейті", en: "💚 Polterguy the rebellious ghost" },
+        { game: "namelesscat", uk: "🐾 Безіменний котик у руїнах", en: "🐾 A nameless cat in glowing ruins" }
+      ]
+    }
+  ];
+
+  const RESULTS = {
+    hamster: {
+      title: "Go! Go! Hamster Chief!",
+      href: "hamster.html",
+      uk: "Твій вибір — кулінарний симулятор із горором від Loafsoft, де за милими спрайтами ховаються моторошні рецепти!",
+      en: "Your match is Loafsoft's horror cooking simulator, hiding disturbing recipes behind cute sprites!"
+    },
+    polterguy: {
+      title: "Haunting Starring Polterguy",
+      href: "polterguy.html",
+      uk: "Час налякати родину Сардіні в культовій класиці Sega Genesis 1993 року!",
+      en: "Time to scare the Sardini family in the 1993 Sega Genesis cult classic!"
+    },
+    namelesscat: {
+      title: "Nameless Cat",
+      href: "namelesscat.html",
+      uk: "На тебе чекає зворушливий піксельний платформер із чудовим фортепіанним OST.",
+      en: "A touching pixel platformer with haunting piano OST awaits you."
+    }
+  };
+
+  let step = 0;
+  let scores = { hamster: 0, polterguy: 0, namelesscat: 0 };
+
+  function renderQuiz() {
+    const isEn = getLanguage() === "en";
+    if (step >= QUESTIONS.length) {
+      const winner = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+      const res = RESULTS[winner];
+      quizBody.hidden = true;
+      resultBox.hidden = false;
+      stepBadge.textContent = "✓";
+      resultTitle.textContent = res.title;
+      resultDesc.textContent = isEn ? res.en : res.uk;
+      resultLink.href = res.href;
       return;
     }
-    const deltaX = event.clientX - touchStartX;
-    touchStartX = null;
-    if (Math.abs(deltaX) > 40) {
-      goToSlide(deltaX > 0 ? currentIndex - 1 : currentIndex + 1);
-    }
+
+    const q = QUESTIONS[step];
+    quizBody.hidden = false;
+    resultBox.hidden = true;
+    stepBadge.textContent = `${step + 1} / ${QUESTIONS.length}`;
+    questionEl.textContent = isEn ? q.en : q.uk;
+    optionsEl.innerHTML = "";
+    q.options.forEach((opt) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "vibe-option-btn";
+      btn.textContent = isEn ? opt.en : opt.uk;
+      btn.addEventListener("click", () => {
+        scores[opt.game] += 1;
+        step += 1;
+        playRetroTone(540 + step * 70, 0.07);
+        renderQuiz();
+      });
+      optionsEl.appendChild(btn);
+    });
+  }
+
+  retryBtn?.addEventListener("click", () => {
+    step = 0;
+    scores = { hamster: 0, polterguy: 0, namelesscat: 0 };
+    renderQuiz();
   });
 
-  goToSlide(0);
+  document.addEventListener("mirage:languagechange", renderQuiz);
+  renderQuiz();
+}
+
+// 17. Hamster Bistro Order Simulator
+const kitchenReply = document.getElementById("kitchen-reply");
+const kitchenDialogue = document.getElementById("kitchen-dialogue");
+const kitchenCountEl = document.getElementById("kitchen-orders-count");
+if (kitchenReply && kitchenDialogue) {
+  let orderCount = 0;
+  let lastDish = null;
+  const DISH_LINES = {
+    cheese: {
+      uk: "«Сирний суп? Обережно, він настільки гострий, що вчора змусив тостер плакати!» — Хрум!",
+      en: "“Cheese soup? Careful, it's so sharp it made the toaster cry yesterday!” — Crunch!"
+    },
+    latte: {
+      uk: "«Горіховий лате! Секретний інгредієнт — 100% щоденного білкового оптимізму в щоках!»",
+      en: "“Acorn latte! Secret ingredient: 100% cheek-stuffed optimism!”"
+    },
+    toast: {
+      uk: "«Таємний тост подано! Якщо запитають, з чого він — просто усміхайтесь і жуйте.»",
+      en: "“Mystery toast served! If anyone asks what's in it — just smile and chew.”"
+    }
+  };
+
+  function updateKitchenCount() {
+    if (!kitchenCountEl) return;
+    kitchenCountEl.textContent = getLanguage() === "en" ? `Orders: ${orderCount}` : `Замовлень: ${orderCount}`;
+  }
+
+  document.querySelectorAll(".kitchen-dish-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const dish = btn.dataset.dish;
+      if (!DISH_LINES[dish]) return;
+      lastDish = dish;
+      orderCount += 1;
+      updateKitchenCount();
+      kitchenReply.textContent = DISH_LINES[dish][getLanguage()];
+      kitchenDialogue.classList.remove("is-pop");
+      void kitchenDialogue.offsetWidth;
+      kitchenDialogue.classList.add("is-pop");
+      playRetroTone(660, 0.07);
+    });
+  });
+
+  document.addEventListener("mirage:languagechange", () => {
+    updateKitchenCount();
+    if (lastDish && DISH_LINES[lastDish]) {
+      kitchenReply.textContent = DISH_LINES[lastDish][getLanguage()];
+    }
+  });
+}
+
+// 18. Polterguy Ectoplasm Haunt Simulator
+const ectoFill = document.getElementById("ecto-bar-fill");
+const ectoVal = document.getElementById("ecto-value");
+const hauntLog = document.getElementById("haunt-log");
+const hauntRefillBtn = document.getElementById("haunt-refill-btn");
+if (ectoFill && ectoVal && hauntLog) {
+  let ectoplasm = 100;
+  let lastHauntKey = null;
+  const HAUNT_REACTIONS = {
+    chandelier: {
+      uk: "Люстра загойдалася й засипала Віто іскрами! Сардіні в паніці!",
+      en: "The chandelier swung wildly and showered Vito in sparks! Pure panic!"
+    },
+    tv: {
+      uk: "Із телевізора вилізли зелені щупальця! Усі в кімнаті закричали!",
+      en: "Green tentacles burst out of the retro TV! Everyone screamed!"
+    },
+    toaster: {
+      uk: "Тостер вистрілив примарними тостами прямо в стелю!",
+      en: "The toaster launched possessed toast straight into the ceiling!"
+    },
+    painting: {
+      uk: "Очі на портреті закрутилися спіраллю — ідеальний переляк!",
+      en: "The portrait's eyes spun in eerie spirals — a textbook fright!"
+    },
+    empty: {
+      uk: "Ектоплазма на нулі! Натисніть «Зібрати краплі», щоб повернутися з підземелля!",
+      en: "Out of ectoplasm! Click “Collect Drops” to return from the underworld!"
+    },
+    refill: {
+      uk: "Зібрано зелені краплі ектоплазми! Привид готовий до нових витівок.",
+      en: "Collected green ectoplasm drops! Polterguy is ready to haunt again."
+    }
+  };
+
+  function renderEcto() {
+    ectoFill.style.width = `${ectoplasm}%`;
+    ectoVal.textContent = `${ectoplasm}%`;
+  }
+
+  document.querySelectorAll(".haunt-obj-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (ectoplasm < 20) {
+        lastHauntKey = "empty";
+        hauntLog.textContent = HAUNT_REACTIONS.empty[getLanguage()];
+        playRetroTone(210, 0.14, "sawtooth");
+        return;
+      }
+      ectoplasm -= 20;
+      renderEcto();
+      lastHauntKey = btn.dataset.haunt;
+      hauntLog.textContent = HAUNT_REACTIONS[lastHauntKey][getLanguage()];
+      btn.classList.remove("is-haunted");
+      void btn.offsetWidth;
+      btn.classList.add("is-haunted");
+      playRetroTone(320, 0.1, "sawtooth");
+    });
+  });
+
+  hauntRefillBtn?.addEventListener("click", () => {
+    ectoplasm = Math.min(100, ectoplasm + 40);
+    renderEcto();
+    lastHauntKey = "refill";
+    hauntLog.textContent = HAUNT_REACTIONS.refill[getLanguage()];
+    playRetroTone(720, 0.09);
+  });
+
+  document.addEventListener("mirage:languagechange", () => {
+    if (lastHauntKey && HAUNT_REACTIONS[lastHauntKey]) {
+      hauntLog.textContent = HAUNT_REACTIONS[lastHauntKey][getLanguage()];
+    }
+  });
+}
+
+// 19. Nameless Cat Memory Fragments Collector
+const memoryHud = document.getElementById("memory-hud");
+const memoryOrbs = document.querySelectorAll(".memory-orb");
+const memoryReward = document.getElementById("memory-reward-card");
+if (memoryHud && memoryOrbs.length) {
+  const collected = new Set();
+
+  function updateMemoryHud() {
+    const isEn = getLanguage() === "en";
+    memoryHud.textContent = isEn
+      ? `✨ Memories: ${collected.size}/${memoryOrbs.length}`
+      : `✨ Спогади: ${collected.size}/${memoryOrbs.length}`;
+    if (collected.size === memoryOrbs.length && memoryReward) {
+      memoryReward.hidden = false;
+    }
+  }
+
+  memoryOrbs.forEach((orb) => {
+    orb.addEventListener("click", () => {
+      const id = orb.dataset.orb;
+      if (collected.has(id)) return;
+      collected.add(id);
+      orb.classList.add("is-collected");
+      orb.disabled = true;
+      updateMemoryHud();
+      playRetroTone(784, 0.08);
+      if (collected.size === memoryOrbs.length) {
+        setTimeout(() => playRetroTone(988, 0.16), 90);
+      }
+    });
+  });
+
+  document.addEventListener("mirage:languagechange", updateMemoryHud);
 }
