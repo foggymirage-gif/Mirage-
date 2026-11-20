@@ -1447,3 +1447,354 @@ if (memoryHud && memoryOrbs.length) {
 
   document.addEventListener("mirage:languagechange", updateMemoryHud);
 }
+
+// 20. Nameless Cat Living Roaming NPC
+if (document.body.dataset.page === "namelesscat" && !REDUCED_MOTION) {
+  initRoamingCatNpc();
+}
+
+function initRoamingCatNpc() {
+  const catBtn = document.createElement("button");
+  catBtn.type = "button";
+  catBtn.className = "roaming-cat-npc";
+  catBtn.dataset.pose = "run";
+  catBtn.dataset.dir = "right";
+  catBtn.dataset.depth = "mid";
+  catBtn.setAttribute("aria-label", "Безіменний кіт");
+
+  catBtn.innerHTML = `
+    <span class="roaming-cat-bubble" aria-hidden="true"></span>
+    <span class="roaming-cat-sprite">
+      <svg class="roaming-cat-svg" viewBox="0 0 220 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="rcBodyGrad" x1="40" y1="60" x2="170" y2="175" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1b2d35"/>
+            <stop offset="65%" stop-color="#28424d"/>
+            <stop offset="100%" stop-color="#5cc9be"/>
+          </linearGradient>
+          <linearGradient id="rcHeadGrad" x1="90" y1="30" x2="185" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1a2a32"/>
+            <stop offset="100%" stop-color="#355663"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Spirit orb stays upright above the cat -->
+        <g id="rc-spirit-orb">
+          <polygon points="184,18 190,28 202,26 195,36 204,44 192,46 190,58 182,48 171,52 175,40 166,34 177,30" fill="#ffffff" opacity="0.95"/>
+          <circle cx="184" cy="38" r="8" fill="#1e2c36"/>
+          <polygon points="154,68 164,64 160,76" fill="#ffffff" opacity="0.88"/>
+          <polygon points="148,80 154,78 152,84" fill="#ffffff" opacity="0.75"/>
+        </g>
+
+        <g id="rc-body-group">
+          <!-- Curved tail -->
+          <path id="rc-tail" d="M52 126 C26 116, 18 82, 34 68 C42 61, 51 67, 45 76 C37 87, 44 108, 60 114 Z" fill="url(#rcBodyGrad)"/>
+
+          <!-- Back-left & front-left legs -->
+          <g id="rc-leg-bl">
+            <path d="M62 142 L56 176 C56 181, 68 182, 70 175 L76 144 Z" fill="#1e3139"/>
+            <ellipse cx="63" cy="177" rx="6" ry="3.5" fill="#7be8db" opacity="0.45"/>
+          </g>
+          <g id="rc-leg-fl">
+            <path d="M124 140 L120 176 C120 181, 132 181, 134 174 L138 140 Z" fill="#233a44"/>
+            <ellipse cx="127" cy="176" rx="6" ry="3.5" fill="#96f7eb" opacity="0.6"/>
+          </g>
+
+          <!-- Torso -->
+          <path d="M52 122 C52 100, 82 94, 128 98 C148 100, 156 118, 150 138 C144 152, 118 154, 86 152 C62 150, 52 140, 52 122 Z" fill="url(#rcBodyGrad)"/>
+
+          <!-- Back-right & front-right legs -->
+          <g id="rc-leg-br">
+            <path d="M74 144 L78 178 C79 183, 90 182, 91 175 L88 144 Z" fill="#2d4a56"/>
+            <ellipse cx="84" cy="178" rx="6" ry="3.5" fill="#7be8db" opacity="0.45"/>
+          </g>
+          <g id="rc-leg-fr">
+            <path d="M134 138 L142 176 C143 181, 154 180, 154 173 L148 136 Z" fill="#3a606d"/>
+            <ellipse cx="148" cy="176" rx="6" ry="3.5" fill="#96f7eb" opacity="0.65"/>
+          </g>
+
+          <!-- Head & glowing ears -->
+          <g id="rc-head">
+            <polygon points="122,56 114,25 144,45" fill="#223740"/>
+            <polygon points="124,51 119,32 138,45" fill="#96f7eb" opacity="0.85"/>
+            <ellipse cx="144" cy="76" rx="34" ry="29" fill="url(#rcHeadGrad)"/>
+            <polygon points="152,50 167,22 175,56" fill="#29434e"/>
+            <polygon points="156,48 166,29 171,52" fill="#96f7eb" opacity="0.9"/>
+            <g id="rc-eyes">
+              <rect x="134" y="68" width="9" height="14" rx="4.5" fill="#96f7eb"/>
+              <rect x="159" y="66" width="9" height="14" rx="4.5" fill="#96f7eb"/>
+            </g>
+            <path d="M148 87 L153 82 L158 87" stroke="#96f7eb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </g>
+      </svg>
+    </span>
+  `;
+
+  document.body.appendChild(catBtn);
+
+  const bubbleEl = catBtn.querySelector(".roaming-cat-bubble");
+  const catMeowAudio = document.getElementById("cat-meow");
+  const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+
+  let curX = 60;
+  let curY = Math.max(140, window.innerHeight * 0.55);
+  let lastPointer = { x: window.innerWidth * 0.6, y: window.innerHeight * 0.5 };
+  let activeTiltEl = null;
+  let stolenEl = null;
+  let carriedClone = null;
+  let bubbleTimer = null;
+  let loopTimer = null;
+  let busyPlaying = false;
+
+  document.addEventListener("pointermove", (e) => {
+    lastPointer.x = e.clientX;
+    lastPointer.y = e.clientY;
+  }, { passive: true });
+
+  const setPos = (x, y, durationMs = 1700, depth = catBtn.dataset.depth || "mid") => {
+    const maxX = Math.max(40, window.innerWidth - 190);
+    const maxY = Math.max(110, window.innerHeight - 190);
+    const nextX = clamp(x, 12, maxX);
+    const nextY = clamp(y, 88, maxY);
+
+    if (Math.abs(nextX - curX) > 10) {
+      catBtn.dataset.dir = nextX >= curX ? "right" : "left";
+    }
+    curX = nextX;
+    curY = nextY;
+    catBtn.dataset.depth = depth;
+    catBtn.style.setProperty("--rc-move-ms", `${durationMs}ms`);
+    catBtn.style.setProperty("--rc-x", `${Math.round(curX)}px`);
+    catBtn.style.setProperty("--rc-y", `${Math.round(curY)}px`);
+  };
+
+  const showBubble = (ukText, enText, ms = 1800) => {
+    if (!bubbleEl) return;
+    bubbleEl.textContent = getLanguage() === "en" ? enText : ukText;
+    bubbleEl.classList.add("is-visible");
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => bubbleEl.classList.remove("is-visible"), ms);
+  };
+
+  const spawnSparks = (x, y, symbols = ["✦", "🐾", "✧"]) => {
+    symbols.forEach((sym, idx) => {
+      const sp = document.createElement("span");
+      sp.className = "roaming-cat-spark";
+      sp.textContent = sym;
+      sp.style.left = `${x + (idx - 1) * 24}px`;
+      sp.style.top = `${y - 12}px`;
+      document.body.appendChild(sp);
+      setTimeout(() => sp.remove(), 880);
+    });
+  };
+
+  const cleanupBlockEffects = () => {
+    if (activeTiltEl) {
+      activeTiltEl.classList.remove("cat-grabbed-tilt");
+      activeTiltEl = null;
+    }
+    if (carriedClone) {
+      carriedClone.remove();
+      carriedClone = null;
+    }
+    if (stolenEl) {
+      stolenEl.classList.remove("is-cat-stolen");
+      stolenEl = null;
+    }
+  };
+
+  const getVisibleTargets = (selector) => {
+    return Array.from(document.querySelectorAll(selector)).filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 50 && r.height > 26 && r.bottom > 90 && r.top < window.innerHeight - 70;
+    });
+  };
+
+  const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  const scheduleNext = (delayMs) => {
+    clearTimeout(loopTimer);
+    loopTimer = setTimeout(runNextBehavior, delayMs);
+  };
+
+  const runNextBehavior = () => {
+    if (busyPlaying) return;
+    cleanupBlockEffects();
+
+    const roll = Math.random();
+    const cards = getVisibleTargets(".highlight-card, .meta-card, .cat-content-row, .spoiler-warning");
+    const stealable = getVisibleTargets(".back-link, .section-jump-bar a, .memory-hud, .meta-card, .highlight-card");
+
+    // 1. Steal a real button or card and physically CARRY it away with him (~26%)
+    if (roll < 0.26 && stealable.length) {
+      const target = pickRandom(stealable);
+      const rect = target.getBoundingClientRect();
+      const grabX = clamp(rect.left - 35, 16, window.innerWidth - 210);
+      const grabY = clamp(rect.top - 10, 92, window.innerHeight - 200);
+
+      busyPlaying = true;
+      catBtn.dataset.pose = "run";
+      setPos(grabX, grabY, 1150, "near");
+
+      setTimeout(() => {
+        if (!document.body.contains(catBtn) || !busyPlaying) return;
+        carriedClone = target.cloneNode(true);
+        carriedClone.classList.remove("is-cat-stolen", "reveal");
+        carriedClone.classList.add("cat-carried-item");
+        carriedClone.style.width = `${Math.min(220, Math.round(rect.width))}px`;
+
+        stolenEl = target;
+        stolenEl.classList.add("is-cat-stolen");
+
+        catBtn.appendChild(carriedClone);
+
+        // Carry it across the screen!
+        catBtn.dataset.pose = "carry";
+        const fleeX = grabX < window.innerWidth * 0.5
+          ? window.innerWidth * 0.62 + Math.random() * 120
+          : 40 + Math.random() * 140;
+        const fleeY = clamp(window.innerHeight * 0.45 + (Math.random() * 160 - 80), 130, window.innerHeight - 220);
+        setPos(fleeX, fleeY, 1450, "near");
+        showBubble("Забрав кнопку! 🐾", "Took it! 🐾", 1900);
+        spawnSparks(grabX + 80, grabY + 40, ["⚡", "🐾", "✦"]);
+
+        // Roll onto back and play with the stolen button/block
+        setTimeout(() => {
+          if (!document.body.contains(catBtn) || !busyPlaying) return;
+          catBtn.dataset.pose = "play";
+          showBubble("Мій клубочок! 🧶", "My yarn ball! 🧶", 2500);
+
+          // Return it cleanly after playing
+          setTimeout(() => {
+            if (!document.body.contains(catBtn)) return;
+            cleanupBlockEffects();
+            busyPlaying = false;
+            catBtn.dataset.pose = "idle";
+            showBubble("Повернув на місце~ 🐾", "Put it back~ 🐾", 1400);
+            scheduleNext(1500);
+          }, 3400);
+        }, 1500);
+      }, 1200);
+      return;
+    }
+
+    // 2. Cling onto a card edge with connected paws (~22%)
+    if (roll < 0.48 && cards.length) {
+      const target = pickRandom(cards);
+      const r = target.getBoundingClientRect();
+      const onRight = r.right < window.innerWidth - 130;
+      const clingX = onRight ? r.right - 74 : r.left - 96;
+      const clingY = clamp(r.top + r.height * 0.25, 95, window.innerHeight - 200);
+
+      catBtn.dataset.pose = "run";
+      setPos(clingX, clingY, 1350, "near");
+
+      setTimeout(() => {
+        catBtn.dataset.dir = onRight ? "left" : "right";
+        catBtn.dataset.pose = "cling";
+        activeTiltEl = target;
+        activeTiltEl.classList.add("cat-grabbed-tilt");
+        showBubble("*цап-цап* 🐾", "*cling!* 🐾", 1700);
+        scheduleNext(2900);
+      }, 1400);
+      return;
+    }
+
+    // 3. Peek from behind a card at mid distance (~18%)
+    if (roll < 0.66 && cards.length) {
+      const target = pickRandom(cards);
+      const r = target.getBoundingClientRect();
+      const fromRight = r.right < window.innerWidth - 120;
+      const peekX = fromRight ? r.right - 64 : r.left - 108;
+      const peekY = clamp(r.top - 10, 90, window.innerHeight - 200);
+
+      catBtn.dataset.pose = "run";
+      setPos(peekX, peekY, 1400, "mid");
+
+      setTimeout(() => {
+        catBtn.dataset.dir = fromRight ? "right" : "left";
+        catBtn.dataset.pose = "peek";
+        showBubble("Ку-ку? 👀", "Peek-a-boo? 👀", 1600);
+        scheduleNext(2600);
+      }, 1450);
+      return;
+    }
+
+    // 4. Stalk & pounce toward the user's cursor (~14%)
+    if (roll < 0.80) {
+      catBtn.dataset.pose = "crouch";
+      catBtn.dataset.depth = "near";
+      catBtn.dataset.dir = lastPointer.x >= curX ? "right" : "left";
+      showBubble("👀 Полювання...", "👀 Stalking...", 1000);
+
+      setTimeout(() => {
+        catBtn.dataset.pose = "scurry";
+        setPos(lastPointer.x - 95, lastPointer.y - 95, 780, "near");
+        setTimeout(() => {
+          if (!busyPlaying) catBtn.dataset.pose = "idle";
+          scheduleNext(2000);
+        }, 850);
+      }, 900);
+      return;
+    }
+
+    // 5. Nap / sleep peacefully (~10%)
+    if (roll < 0.90) {
+      const napX = clamp(curX, 40, window.innerWidth - 220);
+      const napY = clamp(window.innerHeight - 210, 120, window.innerHeight - 195);
+      catBtn.dataset.pose = "run";
+      setPos(napX, napY, 1200, "mid");
+      setTimeout(() => {
+        catBtn.dataset.pose = "nap";
+        showBubble("Zzz... 💤", "Zzz... 💤", 2400);
+        scheduleNext(3600);
+      }, 1250);
+      return;
+    }
+
+    // 6. Far background patrol (small scale, behind content)
+    catBtn.dataset.pose = "run";
+    const depthRoll = Math.random() < 0.65 ? "far" : "mid";
+    const roamX = 20 + Math.random() * Math.max(120, window.innerWidth - 220);
+    const roamY = 100 + Math.random() * Math.max(120, window.innerHeight - 280);
+    setPos(roamX, roamY, 2200, depthRoll);
+
+    setTimeout(() => {
+      if (!busyPlaying) catBtn.dataset.pose = "idle";
+      scheduleNext(2000);
+    }, 2250);
+  };
+
+  // Interactive pet / rescue stolen button
+  catBtn.addEventListener("click", () => {
+    if (catMeowAudio) {
+      catMeowAudio.currentTime = 0;
+      catMeowAudio.play().catch(() => playRetroTone(660, 0.08));
+    } else {
+      playRetroTone(660, 0.08);
+    }
+
+    document.dispatchEvent(new CustomEvent("mirage:achievement", { detail: { id: "cat" } }));
+    spawnSparks(curX + 95, curY + 35, ["💚", "✨", "🐾"]);
+
+    if (busyPlaying) {
+      cleanupBlockEffects();
+      busyPlaying = false;
+      showBubble("Ой, тримай назад! 🐾", "Oops, here you go! 🐾", 1700);
+    } else {
+      cleanupBlockEffects();
+      showBubble("Мяу~! *мурр*", "Meow~! *purr*", 1700);
+    }
+
+    catBtn.dataset.pose = "scurry";
+    const escapeX = curX < window.innerWidth / 2 ? window.innerWidth - 230 : 40;
+    const escapeY = clamp(curY + (Math.random() * 180 - 90), 100, window.innerHeight - 210);
+    setPos(escapeX, escapeY, 720, "far");
+    scheduleNext(1200);
+  });
+
+  // Initial position & start autonomous life
+  setPos(curX, curY, 0, "mid");
+  scheduleNext(800);
+}

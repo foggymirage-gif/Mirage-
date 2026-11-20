@@ -1611,7 +1611,8 @@ html.light-theme body.namelesscat-page {
 .cat-character {
   position: relative;
   display: block;
-  width: min(100%, 155px);
+  width: clamp(115px, 15vw, 155px);
+  min-width: 115px;
   aspect-ratio: 1 / 1.15;
   justify-self: center;
   padding: 0;
@@ -2769,7 +2770,417 @@ body.arcade-party .game-card::before {
   }
 
   .mirage-particles,
-  .cursor-aura {
+  .cursor-aura,
+  .roaming-cat-npc {
     display: none !important;
   }
+}
+
+/* ==========================================================================
+   20. NAMELESS CAT — LIVING ROAMING NPC
+   ========================================================================== */
+
+body[data-page="namelesscat"] .game-article,
+body[data-page="namelesscat"] .meta-card,
+body[data-page="namelesscat"] .highlight-card,
+body[data-page="namelesscat"] .spoiler-warning,
+body[data-page="namelesscat"] .cat-content-row {
+  position: relative;
+  z-index: 4;
+}
+
+.roaming-cat-npc {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: clamp(165px, 17vw, 220px);
+  aspect-ratio: 1 / 1;
+  z-index: 3;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  --rc-scale: 0.92;
+  transform-origin: 50% 60%;
+  transform: translate3d(var(--rc-x, 80px), var(--rc-y, 420px), 0) scale(var(--rc-scale));
+  transition:
+    transform var(--rc-move-ms, 1800ms) cubic-bezier(0.45, 0.05, 0.55, 0.95),
+    opacity 400ms ease,
+    filter 400ms ease;
+  will-change: transform;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  outline: none;
+}
+
+/* Depth layers for 3D perspective */
+.roaming-cat-npc[data-depth="far"] {
+  --rc-scale: 0.56;
+  z-index: 1;
+  opacity: 0.76;
+  filter: blur(0.4px);
+}
+
+.roaming-cat-npc[data-depth="mid"] {
+  --rc-scale: 0.88;
+  z-index: 3;
+  opacity: 0.96;
+}
+
+.roaming-cat-npc[data-depth="near"] {
+  --rc-scale: 1.14;
+  z-index: 32;
+  opacity: 1;
+}
+
+.roaming-cat-npc[data-pose="cling"],
+.roaming-cat-npc[data-pose="play"],
+.roaming-cat-npc[data-pose="carry"] {
+  z-index: 32;
+}
+
+.roaming-cat-npc[data-pose="peek"] {
+  z-index: 3;
+}
+
+.roaming-cat-sprite {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform-origin: 50% 62%;
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 12px 22px rgba(10, 22, 28, 0.55))
+    drop-shadow(0 0 14px rgba(150, 247, 235, 0.28));
+}
+
+html.light-theme .roaming-cat-sprite {
+  filter: drop-shadow(0 10px 18px rgba(15, 35, 45, 0.28))
+    drop-shadow(0 0 10px rgba(72, 198, 186, 0.32));
+}
+
+.roaming-cat-npc[data-dir="left"] .roaming-cat-sprite {
+  transform: scaleX(-1);
+}
+
+.roaming-cat-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.roaming-cat-svg #rc-head,
+.roaming-cat-svg #rc-tail,
+.roaming-cat-svg #rc-leg-fl,
+.roaming-cat-svg #rc-leg-fr,
+.roaming-cat-svg #rc-leg-bl,
+.roaming-cat-svg #rc-leg-br,
+.roaming-cat-svg #rc-body-group,
+.roaming-cat-svg #rc-spirit-orb {
+  transform-box: fill-box;
+}
+
+.roaming-cat-svg #rc-body-group {
+  transform-origin: 50% 58%;
+  transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.roaming-cat-svg #rc-head {
+  transform-origin: 35% 75%;
+  transition: transform 320ms ease;
+}
+
+.roaming-cat-svg #rc-tail {
+  transform-origin: 18% 85%;
+  animation: rcTailWave 2.2s ease-in-out infinite;
+}
+
+.roaming-cat-svg #rc-spirit-orb {
+  transform-origin: 50% 50%;
+  animation: rcOrbFloat 2.6s ease-in-out infinite;
+}
+
+.roaming-cat-svg #rc-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: rcBlink 4.6s ease-in-out infinite;
+}
+
+/* Pose: Running & Carrying */
+.roaming-cat-npc[data-pose="run"] .roaming-cat-svg #rc-body-group,
+.roaming-cat-npc[data-pose="carry"] .roaming-cat-svg #rc-body-group,
+.roaming-cat-npc[data-pose="scurry"] .roaming-cat-svg #rc-body-group {
+  animation: rcRunBounce 0.38s ease-in-out infinite;
+}
+
+.roaming-cat-npc[data-pose="run"] .roaming-cat-svg #rc-leg-fl,
+.roaming-cat-npc[data-pose="carry"] .roaming-cat-svg #rc-leg-fl,
+.roaming-cat-npc[data-pose="scurry"] .roaming-cat-svg #rc-leg-fl,
+.roaming-cat-npc[data-pose="run"] .roaming-cat-svg #rc-leg-br,
+.roaming-cat-npc[data-pose="carry"] .roaming-cat-svg #rc-leg-br,
+.roaming-cat-npc[data-pose="scurry"] .roaming-cat-svg #rc-leg-br {
+  transform-origin: 50% 15%;
+  animation: rcLegStrideA 0.38s ease-in-out infinite;
+}
+
+.roaming-cat-npc[data-pose="run"] .roaming-cat-svg #rc-leg-fr,
+.roaming-cat-npc[data-pose="carry"] .roaming-cat-svg #rc-leg-fr,
+.roaming-cat-npc[data-pose="scurry"] .roaming-cat-svg #rc-leg-fr,
+.roaming-cat-npc[data-pose="run"] .roaming-cat-svg #rc-leg-bl,
+.roaming-cat-npc[data-pose="carry"] .roaming-cat-svg #rc-leg-bl,
+.roaming-cat-npc[data-pose="scurry"] .roaming-cat-svg #rc-leg-bl {
+  transform-origin: 50% 15%;
+  animation: rcLegStrideB 0.38s ease-in-out infinite;
+}
+
+.roaming-cat-npc[data-pose="scurry"] .roaming-cat-svg #rc-body-group,
+.roaming-cat-npc[data-pose="scurry"] .roaming-cat-svg #rc-leg-fl,
+.roaming-cat-npc[data-pose="scurry"] .roaming-cat-svg #rc-leg-fr,
+.roaming-cat-npc[data-pose="scurry"] .roaming-cat-svg #rc-leg-bl,
+.roaming-cat-npc[data-pose="scurry"] .roaming-cat-svg #rc-leg-br {
+  animation-duration: 0.22s;
+}
+
+/* Pose: Peeking from behind a block */
+.roaming-cat-npc[data-pose="peek"] .roaming-cat-svg #rc-head {
+  animation: rcPeekHead 1.9s ease-in-out infinite;
+}
+
+.roaming-cat-npc[data-pose="peek"] .roaming-cat-svg #rc-leg-fl {
+  transform-origin: 50% 15%;
+  transform: rotate(-55deg) translate(4px, -6px);
+}
+
+/* Pose: Clinging to a block edge with connected front legs */
+.roaming-cat-npc[data-pose="cling"] .roaming-cat-sprite {
+  transform: rotate(-18deg) scale(1.02);
+}
+
+.roaming-cat-npc[data-pose="cling"][data-dir="left"] .roaming-cat-sprite {
+  transform: scaleX(-1) rotate(-18deg) scale(1.02);
+}
+
+.roaming-cat-npc[data-pose="cling"] .roaming-cat-svg #rc-leg-fl {
+  transform-origin: 50% 15%;
+  transform: rotate(-72deg) translate(6px, -6px);
+}
+
+.roaming-cat-npc[data-pose="cling"] .roaming-cat-svg #rc-leg-fr {
+  transform-origin: 50% 15%;
+  transform: rotate(-54deg) translate(4px, -4px);
+}
+
+.roaming-cat-npc[data-pose="cling"] .roaming-cat-svg #rc-body-group {
+  animation: rcClingHang 1.2s ease-in-out infinite;
+}
+
+/* Pose: Belly-up playing with a stolen UI block (orb stays upright above!) */
+.roaming-cat-npc[data-pose="play"] .roaming-cat-svg #rc-body-group {
+  transform: rotate(168deg) translateY(-10px);
+}
+
+.roaming-cat-npc[data-pose="play"] .roaming-cat-svg #rc-head {
+  transform: rotate(-22deg) translate(4px, 4px);
+}
+
+.roaming-cat-npc[data-pose="play"] .roaming-cat-svg #rc-leg-fl,
+.roaming-cat-npc[data-pose="play"] .roaming-cat-svg #rc-leg-fr {
+  transform-origin: 50% 15%;
+  animation: rcBatPaws 0.36s ease-in-out infinite alternate;
+}
+
+.roaming-cat-npc[data-pose="play"] .roaming-cat-svg #rc-leg-bl,
+.roaming-cat-npc[data-pose="play"] .roaming-cat-svg #rc-leg-br {
+  transform-origin: 50% 15%;
+  animation: rcBatPaws 0.48s ease-in-out infinite alternate-reverse;
+}
+
+/* Pose: Crouch / Stalking cursor */
+.roaming-cat-npc[data-pose="crouch"] .roaming-cat-svg #rc-body-group {
+  animation: rcCrouchWiggle 0.28s ease-in-out infinite alternate;
+}
+
+/* Pose: Nap / Sleeping */
+.roaming-cat-npc[data-pose="nap"] .roaming-cat-svg #rc-body-group {
+  transform: translateY(22px) scaleY(0.82) scaleX(1.06);
+}
+
+.roaming-cat-npc[data-pose="nap"] .roaming-cat-svg #rc-head {
+  transform: translateY(10px) rotate(14deg);
+}
+
+.roaming-cat-npc[data-pose="nap"] .roaming-cat-svg #rc-eyes {
+  animation: none;
+  transform: scaleY(0.16);
+}
+
+/* Carried / Stolen UI button or block attached to the cat */
+.cat-carried-item {
+  position: absolute !important;
+  top: 44%;
+  left: 78%;
+  transform: translate(-50%, -50%) scale(0.86) rotate(-8deg);
+  pointer-events: none;
+  z-index: 20 !important;
+  width: max-content !important;
+  min-width: 96px;
+  max-width: 210px !important;
+  padding: 8px 14px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, #1b4353, #112936) !important;
+  color: #ffffff !important;
+  border: 2.5px solid #96f7eb !important;
+  opacity: 1 !important;
+  text-decoration: none !important;
+  font-weight: 700 !important;
+  font-size: 0.88rem !important;
+  line-height: 1.25 !important;
+  text-align: center;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 26px rgba(150, 247, 235, 0.85) !important;
+  transition: top 320ms ease, left 320ms ease, transform 320ms ease;
+}
+
+.cat-carried-item * {
+  color: inherit !important;
+  opacity: 1 !important;
+}
+
+html.light-theme .cat-carried-item {
+  background: linear-gradient(135deg, #ffffff, #e6faf7) !important;
+  color: #162832 !important;
+  border-color: #2fb8aa !important;
+  box-shadow: 0 10px 24px rgba(15, 35, 45, 0.28), 0 0 18px rgba(47, 184, 170, 0.45) !important;
+}
+
+.roaming-cat-npc[data-dir="left"] .cat-carried-item {
+  left: 22%;
+  transform: translate(-50%, -50%) scale(0.86) rotate(8deg);
+}
+
+.roaming-cat-npc[data-pose="play"] .cat-carried-item {
+  top: 2%;
+  left: 50%;
+  animation: rcToyBounce 0.48s ease-in-out infinite alternate;
+}
+
+/* Reaction speech bubble */
+.roaming-cat-bubble {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translate(-50%, -100%) scale(0.85);
+  background: rgba(18, 30, 38, 0.92);
+  color: #96f7eb;
+  border: 1.5px solid rgba(150, 247, 235, 0.6);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.roaming-cat-bubble.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -115%) scale(1);
+}
+
+/* Affected UI blocks */
+.cat-grabbed-tilt {
+  animation: rcCardWobble 0.45s ease-in-out infinite alternate !important;
+  box-shadow: 0 0 0 2px rgba(150, 247, 235, 0.45), 0 14px 28px rgba(0, 0, 0, 0.28) !important;
+}
+
+.is-cat-stolen {
+  opacity: 0.18 !important;
+  outline: 2px dashed rgba(150, 247, 235, 0.55);
+  outline-offset: -3px;
+  transition: opacity 250ms ease;
+}
+
+.cat-stolen-toy {
+  position: fixed;
+  z-index: 32;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), 0 0 18px rgba(150, 247, 235, 0.4);
+  animation: rcToyBounce 0.55s ease-in-out infinite alternate;
+  will-change: transform, left, top;
+}
+
+.roaming-cat-spark {
+  position: fixed;
+  z-index: 35;
+  pointer-events: none;
+  font-size: 1rem;
+  color: #96f7eb;
+  text-shadow: 0 0 8px rgba(150, 247, 235, 0.8);
+  animation: rcSparkRise 850ms ease-out forwards;
+}
+
+@keyframes rcRunBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(-2deg); }
+}
+
+@keyframes rcLegStrideA {
+  0%, 100% { transform: rotate(-24deg); }
+  50% { transform: rotate(24deg); }
+}
+
+@keyframes rcLegStrideB {
+  0%, 100% { transform: rotate(24deg); }
+  50% { transform: rotate(-24deg); }
+}
+
+@keyframes rcTailWave {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(16deg); }
+}
+
+@keyframes rcOrbFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(12deg); }
+}
+
+@keyframes rcBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+
+@keyframes rcPeekHead {
+  0%, 100% { transform: rotate(-8deg) translateX(0); }
+  50% { transform: rotate(4deg) translateX(6px); }
+}
+
+@keyframes rcClingHang {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(5px) rotate(3deg); }
+}
+
+@keyframes rcBatPaws {
+  0% { transform: rotate(-28deg) translateY(0); }
+  100% { transform: rotate(32deg) translateY(-6px); }
+}
+
+@keyframes rcCardWobble {
+  0% { transform: rotate(-1.4deg) translateY(1px); }
+  100% { transform: rotate(1.4deg) translateY(-2px); }
+}
+
+@keyframes rcToyBounce {
+  0% { transform: translate(-50%, -50%) rotate(-10deg) scale(0.84); }
+  100% { transform: translate(-50%, -74%) rotate(12deg) scale(0.94); }
+}
+
+@keyframes rcCrouchWiggle {
+  0% { transform: translateY(14px) scaleY(0.84) scaleX(1.07) rotate(-2deg); }
+  100% { transform: translateY(14px) scaleY(0.84) scaleX(1.07) rotate(2deg); }
+}
+
+@keyframes rcSparkRise {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
+  100% { opacity: 0; transform: translate(-50%, -135%) scale(1.25); }
 }
