@@ -94,6 +94,10 @@ function applyLanguage(language) {
     el.textContent = el.dataset[language];
   });
 
+  document.querySelectorAll("[data-uk-content][data-en-content]").forEach((el) => {
+    el.setAttribute("content", el.dataset[`${language}Content`]);
+  });
+
   document.querySelectorAll("[data-uk-alt][data-en-alt]").forEach((el) => {
     el.alt = el.dataset[`${language}Alt`];
   });
